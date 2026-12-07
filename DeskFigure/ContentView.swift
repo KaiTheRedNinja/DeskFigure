@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import Element
+import Access
 
 struct ContentView: View {
     @State var accessGranted: Bool = false
@@ -8,10 +9,27 @@ struct ContentView: View {
 
     var body: some View {
         if accessGranted {
-            Text("Access granted!")
+            accessGrantedScreen
         } else {
             checkAccessScreen
         }
+    }
+
+    var accessGrantedScreen: some View {
+        Text("Access granted!")
+            .onAppear {
+                NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) {
+                    updateMousePosition()
+                    return $0
+                }
+                NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
+                    updateMousePosition()
+                }
+            }
+    }
+
+    func updateMousePosition() {
+        print("Mouse at ", NSEvent.mouseLocation)
     }
 
     var checkAccessScreen: some View {
