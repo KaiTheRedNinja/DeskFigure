@@ -16,3 +16,6 @@ Use the Accessibility API to determine all interactable and decorational UI elem
     - [ ] Left/right
     - [ ] Jump and floor collisions (mario-style, so you can jump up through a floor)
     - [ ] Climbing (hold space while on the left/right edge of a hitbox)
+
+## Credits
+`DeskFigureKit` is derived from [Vosh](https://github.com/Choominator/Vosh), which is the amazing work of [João Santos](https://github.com/Choominator). This is the code that interfaces with the macOS Accessibility API in a Swift-friendly manner.
