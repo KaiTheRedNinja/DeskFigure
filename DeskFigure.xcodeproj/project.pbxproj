@@ -6,8 +6,13 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		93F1B70930C6E1BF008B46CD /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 93F1B70830C6E1BF008B46CD /* README.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* DeskFigure.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeskFigure.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		93F1B70830C6E1BF008B46CD /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -30,6 +35,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
+				93F1B70830C6E1BF008B46CD /* README.md */,
 				000000000000000000000010 /* DeskFigure */,
 				000000000000000000000020 /* Products */,
 			);
@@ -102,6 +108,7 @@
 		000000000000000140000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				93F1B70930C6E1BF008B46CD /* README.md in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
