@@ -10,7 +10,10 @@ let package = Package(
     ],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
-        .library(name: "DeskFigureKit", targets: ["Access", "Input", "Output", "Element", "Util"])
+        .library(name: "Access", targets: ["Access"]),
+        .library(name: "Input", targets: ["Input"]),
+        .library(name: "Output", targets: ["Output"]),
+        .library(name: "Element", targets: ["Element"]),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.

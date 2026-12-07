@@ -7,8 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		93C85F7530C6E61C00E4F18C /* Access in Frameworks */ = {isa = PBXBuildFile; productRef = 93C85F7430C6E61C00E4F18C /* Access */; };
+		93C85F7730C6E61C00E4F18C /* Element in Frameworks */ = {isa = PBXBuildFile; productRef = 93C85F7630C6E61C00E4F18C /* Element */; };
+		93C85F7930C6E61C00E4F18C /* Input in Frameworks */ = {isa = PBXBuildFile; productRef = 93C85F7830C6E61C00E4F18C /* Input */; };
+		93C85F7B30C6E61C00E4F18C /* Output in Frameworks */ = {isa = PBXBuildFile; productRef = 93C85F7A30C6E61C00E4F18C /* Output */; };
 		93F1B70930C6E1BF008B46CD /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 93F1B70830C6E1BF008B46CD /* README.md */; };
-		93F1B70D30C6E405008B46CD /* DeskFigureKit in Frameworks */ = {isa = PBXBuildFile; productRef = 93F1B70C30C6E405008B46CD /* DeskFigureKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,9 +20,22 @@
 		93F1B70A30C6E2EE008B46CD /* DeskFigureKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = DeskFigureKit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		93C85F7D30C6E76300E4F18C /* Exceptions for "DeskFigure" folder in "DeskFigure" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 000000000000000100000000 /* DeskFigure */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* DeskFigure */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				93C85F7D30C6E76300E4F18C /* Exceptions for "DeskFigure" folder in "DeskFigure" target */,
+			);
 			path = DeskFigure;
 			sourceTree = "<group>";
 		};
@@ -29,7 +45,10 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				93F1B70D30C6E405008B46CD /* DeskFigureKit in Frameworks */,
+				93C85F7B30C6E61C00E4F18C /* Output in Frameworks */,
+				93C85F7730C6E61C00E4F18C /* Element in Frameworks */,
+				93C85F7930C6E61C00E4F18C /* Input in Frameworks */,
+				93C85F7530C6E61C00E4F18C /* Access in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -79,7 +98,10 @@
 			);
 			name = DeskFigure;
 			packageProductDependencies = (
-				93F1B70C30C6E405008B46CD /* DeskFigureKit */,
+				93C85F7430C6E61C00E4F18C /* Access */,
+				93C85F7630C6E61C00E4F18C /* Element */,
+				93C85F7830C6E61C00E4F18C /* Input */,
+				93C85F7A30C6E61C00E4F18C /* Output */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* DeskFigure.app */;
@@ -279,6 +301,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DeskFigure/Info.plist;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -318,6 +341,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DeskFigure/Info.plist;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -369,9 +393,21 @@
 /* End XCConfigurationList section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		93F1B70C30C6E405008B46CD /* DeskFigureKit */ = {
+		93C85F7430C6E61C00E4F18C /* Access */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = DeskFigureKit;
+			productName = Access;
+		};
+		93C85F7630C6E61C00E4F18C /* Element */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Element;
+		};
+		93C85F7830C6E61C00E4F18C /* Input */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Input;
+		};
+		93C85F7A30C6E61C00E4F18C /* Output */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Output;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
