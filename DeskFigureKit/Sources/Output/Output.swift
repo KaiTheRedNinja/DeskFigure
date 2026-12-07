@@ -21,25 +21,41 @@ public final class Output: NSObject, @unchecked Sendable {
     /// Announces a high priority event.
     /// - Parameter announcement: Event to announce.
     public func announce(_ announcement: String) {
-        mutex.lock()
-        defer {mutex.unlock()}
-        let announcement = AVSpeechUtterance(string: announcement)
-        state.synthesizer.stopSpeaking(at: .immediate)
-        state.isAnnouncing = true
-        state.synthesizer.speak(announcement)
+        switch state.outputMethod {
+        case .announce:
+            mutex.lock()
+            defer {mutex.unlock()}
+            let announcement = AVSpeechUtterance(string: announcement)
+            state.synthesizer.stopSpeaking(at: .immediate)
+            state.isAnnouncing = true
+            state.synthesizer.speak(announcement)
+        case .log:
+            print("[ANNOUNCEMENT]: \(announcement)")
+        default: break // do nothing
+        }
     }
 
     /// Conveys the semantic accessibility output to the user.
     /// - Parameter content: Content to output.
     public func convey(_ content: [OutputSemantic]) {
-        mutex.lock()
-        defer {mutex.unlock()}
-        if state.isAnnouncing {
-            state.queued = content
-            return
+        switch state.outputMethod {
+        case .announce:
+            mutex.lock()
+            defer {mutex.unlock()}
+            if state.isAnnouncing {
+                state.queued = content
+                return
+            }
+            state.synthesizer.stopSpeaking(at: .immediate)
+            content.forEach({$0.convey(on: state.synthesizer)})
+        case .log:
+            for item in content {
+                if let description = item.description {
+                    print("[CONVEY]: \(description)")
+                }
+            }
+        default: break // do nothing
         }
-        state.synthesizer.stopSpeaking(at: .immediate)
-        content.forEach({$0.convey(on: state.synthesizer)})
     }
 
     /// Interrupts speech.
@@ -60,6 +76,14 @@ extension Output {
         var isAnnouncing = false
         /// Queued output.
         var queued = [OutputSemantic]()
+        /// Output method
+        var outputMethod = OutputMethod.log
+    }
+
+    private enum OutputMethod {
+        case announce
+        case log
+        case none
     }
 }
 

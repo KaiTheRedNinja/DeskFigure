@@ -11,7 +11,7 @@ import Cocoa
 
 extension Access {
     /// Finds all accessibility elements that intersect with a rect. This includes subsets and supersets.
-    public func elementsIntersecting(rect: CGRect) async throws -> IntersectionReport {
+    public func elementsIntersecting(rect: CGRect) async -> IntersectionReport {
         // get the process IDs of running applications which have UIs
         let visibleAppPIDs = NSWorkspace.shared.runningApplications
             .filter {
@@ -28,27 +28,31 @@ extension Access {
             // get its accessibility element
             let appElement = await Element(processIdentifier: appPID)
 
-            // get its windows
-            guard let appComponents = try await appElement.getAttribute(.windows) as? [Element] else {
-                continue
-            }
-
-            // get the intersecting elements for each window
-            var matchingNodes: [ElementNode] = []
-            for component in appComponents {
-                guard let matchingNode = try? await component.elementsIntersecting(rect: rect) else {
+            do {
+                // get its windows
+                guard let appComponents = try await appElement.getAttribute(.windows) as? [Element] else {
                     continue
                 }
-                matchingNodes.append(matchingNode)
-            }
 
-            // if theres no matching nodes, continue
-            guard !matchingNodes.isEmpty else {
-                continue
-            }
+                // get the intersecting elements for each window
+                var matchingNodes: [ElementNode] = []
+                for component in appComponents {
+                    guard let matchingNode = try? await component.elementsIntersecting(rect: rect) else {
+                        continue
+                    }
+                    matchingNodes.append(matchingNode)
+                }
 
-            // append the matching nodes
-            apps.append(.init(appElement: appElement, windows: matchingNodes))
+                // if theres no matching nodes, continue
+                guard !matchingNodes.isEmpty else {
+                    continue
+                }
+
+                // append the matching nodes
+                apps.append(.init(appElement: appElement, windows: matchingNodes))
+            } catch {
+                print("Could not get elements for \(appPID) - \(error)")
+            }
         }
 
         return .init(apps: apps)

@@ -4,11 +4,13 @@ import Element
 import Access
 
 struct ContentView: View {
-    @State var accessGranted: Bool = false
+    @State var access: Access?
     @State var checkTimer = Timer.publish(every: 5, on: .main, in: .default).autoconnect()
 
+    @State var lastUpdate: Date = .distantPast
+
     var body: some View {
-        if accessGranted {
+        if access != nil {
             accessGrantedScreen
         } else {
             checkAccessScreen
@@ -29,7 +31,38 @@ struct ContentView: View {
     }
 
     func updateMousePosition() {
-        print("Mouse at ", NSEvent.mouseLocation)
+//        print("Mouse at ", NSEvent.mouseLocation)
+
+        let mousePoint = NSEvent.mouseLocation
+        let mouseHitbox = CGRect(
+            x: mousePoint.x - 10,
+            y: mousePoint.y - 10,
+            width: 20,
+            height: 20
+        )
+
+        let now = Date.now
+        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
+        lastUpdate = now
+
+        Task { @ElementActor in
+            let elements = await access!.elementsIntersecting(rect: mouseHitbox)
+
+            print("-----<START>-----")
+            for app in elements.apps {
+                do {
+                    let appName = try app.appElement.getAttribute(.title) as? String
+                    print("App \(appName ?? "UNKNOWN")")
+                    for window in app.windows {
+                        let windowTitle = try window.element.getAttribute(.title) as? String
+                        print("    Window \(windowTitle ?? "UNKNOWN")")
+                    }
+                } catch {
+                    print("Error element details: \(error)")
+                }
+            }
+            print("------<END>------")
+        }
     }
 
     var checkAccessScreen: some View {
@@ -83,9 +116,8 @@ struct ContentView: View {
     func checkAccess() {
         Task {
             print("Checking status...")
-            let status = await Element::Element.confirmProcessTrustedStatus()
-            print("Status: \(status)")
-            accessGranted = status
+            access = await Access()
+            print("Status: \(access == nil)")
         }
     }
 }
