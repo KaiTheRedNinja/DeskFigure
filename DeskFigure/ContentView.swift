@@ -34,15 +34,17 @@ struct ContentView: View {
     }
 
     func updateMousePosition() {
-//        print("Mouse at ", NSEvent.mouseLocation)
+        print("Mouse at ", NSEvent.mouseLocation)
 
         let mousePoint = NSEvent.mouseLocation
-        let mouseHitbox = CGRect(
+        // NOTE: accessibility corners are measured from the top-left corner of the main screen, right-down positive
+        //       but the mouse (and the screen) measures from the bottom-left corner of the main screen, right-up positive
+        let mouseHitbox = NSScreen.screenToAccessibility(rect: .init(
             x: mousePoint.x - 10,
             y: mousePoint.y - 10,
             width: 20,
             height: 20
-        )
+        ))
 
         let now = Date.now
         guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
@@ -78,7 +80,8 @@ struct ContentView: View {
                 }
             }
 
-            await overlayManager.showRects(rects)
+            // convert back to screen coordinates
+            await overlayManager.showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
             print("------<END>------")
         }
     }
@@ -144,5 +147,27 @@ struct ContentView: View {
             access = await Access()
             print("Status: \(access == nil)")
         }
+    }
+}
+
+extension NSScreen {
+    // accessibility corners are measured from the top-left corner of the main screen, right-down positive
+    // but the mouse (and the screen) measures from the bottom-left corner of the main screen, right-up positive
+
+    /// Converts screen coordinates to accessibility coordinates, and vice versa (the same function should do both ways)
+    static func screenToAccessibility(rect: NSRect) -> NSRect {
+        guard let main = NSScreen.main else { return rect }
+        // subtract screen height to center it at the bottom of the page
+        return .init(center: .init(x: rect.midX, y: main.frame.height - rect.midY), size: rect.size)
+    }
+}
+
+extension NSRect {
+    var center: CGPoint {
+        .init(x: midX, y: midY)
+    }
+
+    init(center: CGPoint, size: CGSize) {
+        self.init(origin: .init(x: center.x - size.width/2, y: center.y - size.height/2), size: size)
     }
 }
