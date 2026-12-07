@@ -5,6 +5,7 @@ import Access
 
 struct ContentView: View {
     @State var access: Access?
+    @State var overlayManager: OverlayManager!
     @State var checkTimer = Timer.publish(every: 5, on: .main, in: .default).autoconnect()
 
     @State var lastUpdate: Date = .distantPast
@@ -27,6 +28,8 @@ struct ContentView: View {
                 NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
                     updateMousePosition()
                 }
+                overlayManager = .init()
+                overlayManager.createOverlays()
             }
     }
 
@@ -48,6 +51,17 @@ struct ContentView: View {
         Task { @ElementActor in
             let elements = await access!.elementsIntersecting(rect: mouseHitbox)
 
+            @ElementActor
+            func allRects(node: ElementNode) -> [NSRect] {
+                var results: [NSRect] = []
+                if let frame = node.frame { results.append(frame) }
+                for child in node.children {
+                    results.append(contentsOf: allRects(node: child))
+                }
+                return results
+            }
+
+            var rects: [NSRect] = []
             print("-----<START>-----")
             for app in elements.apps {
                 do {
@@ -56,12 +70,23 @@ struct ContentView: View {
                     for window in app.windows {
                         let windowTitle = try window.element.getAttribute(.title) as? String
                         print("    Window \(windowTitle ?? "UNKNOWN")")
+
+                        rects.append(contentsOf: allRects(node: window))
                     }
                 } catch {
                     print("Error element details: \(error)")
                 }
             }
+
+            await overlayManager.showRects(rects)
             print("------<END>------")
+        }
+    }
+
+    func checkScreenPositions() {
+        let screens = NSScreen.screens
+        for (index, screen) in screens.enumerated() {
+            print("Screen \(index): \(screen.frame)")
         }
     }
 
