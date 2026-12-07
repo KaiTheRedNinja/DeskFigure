@@ -22,30 +22,6 @@
         self.element = element
     }
 
-    /// Creates the element corresponding to the application of the specified element.
-    /// - Returns: Application element.
-    public func getApplication() throws -> Element {
-        let processIdentifier = try getProcessIdentifier()
-        return Element(processIdentifier: processIdentifier)
-    }
-
-    /// Reads the process identifier of this element.
-    /// - Returns: Process identifier.
-    public func getProcessIdentifier() throws -> pid_t {
-        var processIdentifier = pid_t(0)
-        let result = AXUIElementGetPid(element, &processIdentifier)
-        let error = ElementError(from: result)
-        switch error {
-        case .success:
-            break
-        case .apiDisabled, .invalidElement, .notImplemented, .timeout:
-            throw error
-        default:
-            fatalError("Unexpected error reading an accessibility element's process identifier: \(error)")
-        }
-        return processIdentifier
-    }
-
     /// Sets the timeout of requests made to this element.
     /// - Parameter seconds: Timeout in seconds.
     public func setTimeout(seconds: Float) throws {
