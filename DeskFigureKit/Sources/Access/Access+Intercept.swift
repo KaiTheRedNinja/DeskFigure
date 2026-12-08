@@ -49,7 +49,7 @@ extension Access {
                 }
 
                 // append the matching nodes
-                apps.append(.init(appElement: appElement, windows: matchingNodes))
+                apps.append(.init(appPID: appPID, appElement: appElement, windows: matchingNodes))
             } catch {
                 print("Could not get elements for \(appPID) - \(error)")
             }
@@ -64,6 +64,7 @@ public struct IntersectionReport {
 }
 
 public struct IntersectingApp {
+    public var appPID: pid_t
     public var appElement: Element
     public var windows: [ElementNode] // each node is the root Window element
 }

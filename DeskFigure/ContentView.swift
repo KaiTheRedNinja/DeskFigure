@@ -34,6 +34,10 @@ struct ContentView: View {
     func updateMousePosition() {
 //        print("Mouse at ", NSEvent.mouseLocation)
 
+        let now = Date.now
+        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
+        lastUpdate = now
+
         let mousePoint = NSEvent.mouseLocation
         // NOTE: accessibility corners are measured from the top-left corner of the main screen, right-down positive
         //       but the mouse (and the screen) measures from the bottom-left corner of the main screen, right-up positive
@@ -44,38 +48,9 @@ struct ContentView: View {
             height: 20
         ))
 
-        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
-        let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
-        let infoList = windowsListInfo as! [[String:Any]]
-        let visibleWindows = infoList.filter{ $0["kCGWindowLayer"] as! Int == 0 }
-
-        let windowRects = visibleWindows.compactMap { (window) -> NSRect? in
-            guard
-                let dict = window["kCGWindowBounds"] as? [String: CGFloat],
-                let x = dict["X"],
-                let y = dict["Y"],
-                let width = dict["Width"],
-                let height = dict["Height"]
-            else { return nil }
-            return NSScreen.screenToAccessibility(rect: .init(x: x, y: y, width: width, height: height))
+        Task {
+            await overlayManager.showRects(intersecting: mouseHitbox)
         }
-
-        print("-----<START>-----")
-        for window in windowRects {
-            print("Window: \(window)")
-        }
-        print("------<END>------")
-
-        overlayManager.showRects(windowRects)
-
-//        let now = Date.now
-//        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
-//        lastUpdate = now
-//
-//        Task { @ElementActor in
-//            let elements = await access!.elementsIntersecting(rect: mouseHitbox)
-//            await overlayManager.showRects(from: elements)
-//        }
     }
 
     func checkScreenPositions() {
