@@ -34,6 +34,47 @@ class OverlayManager {
         }
     }
 
+    /// Displays rectangles derived from an element node
+    func showRects(from report: IntersectionReport) {
+        Task { @ElementActor in
+            @ElementActor
+            func allRects(node: ElementNode) -> [NSRect] {
+                var results: [NSRect] = []
+                if let frame = node.frame { results.append(frame) }
+                for child in node.children {
+                    results.append(contentsOf: allRects(node: child))
+                }
+                return results
+            }
+
+            var rects: [NSRect] = []
+            print("-----<START>-----")
+            for app in report.apps {
+                do {
+                    let appName = try app.appElement.getAttribute(.title) as? String
+                    let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
+                    print("App \(appName ?? "UNKNOWN")")
+                    if isHidden == true {
+                        print("    Skipping, hidden")
+                        continue
+                    }
+                    for window in app.windows {
+                        let windowTitle = try window.element.getAttribute(.title) as? String
+                        print("    Window \(windowTitle ?? "UNKNOWN")")
+
+                        rects.append(contentsOf: allRects(node: window))
+                    }
+                } catch {
+                    print("Error element details: \(error)")
+                }
+            }
+
+            // convert back to screen coordinates
+            await showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
+            print("------<END>------")
+        }
+    }
+
     /// Shows rectangles on all windows
     func showRects(_ rects: [NSRect]) {
         for window in windows {

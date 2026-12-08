@@ -34,7 +34,7 @@ struct ContentView: View {
     }
 
     func updateMousePosition() {
-        print("Mouse at ", NSEvent.mouseLocation)
+//        print("Mouse at ", NSEvent.mouseLocation)
 
         let mousePoint = NSEvent.mouseLocation
         // NOTE: accessibility corners are measured from the top-left corner of the main screen, right-down positive
@@ -46,44 +46,38 @@ struct ContentView: View {
             height: 20
         ))
 
-        let now = Date.now
-        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
-        lastUpdate = now
+        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
+        let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
+        let infoList = windowsListInfo as! [[String:Any]]
+        let visibleWindows = infoList.filter{ $0["kCGWindowLayer"] as! Int == 0 }
 
-        Task { @ElementActor in
-            let elements = await access!.elementsIntersecting(rect: mouseHitbox)
-
-            @ElementActor
-            func allRects(node: ElementNode) -> [NSRect] {
-                var results: [NSRect] = []
-                if let frame = node.frame { results.append(frame) }
-                for child in node.children {
-                    results.append(contentsOf: allRects(node: child))
-                }
-                return results
-            }
-
-            var rects: [NSRect] = []
-            print("-----<START>-----")
-            for app in elements.apps {
-                do {
-                    let appName = try app.appElement.getAttribute(.title) as? String
-                    print("App \(appName ?? "UNKNOWN")")
-                    for window in app.windows {
-                        let windowTitle = try window.element.getAttribute(.title) as? String
-                        print("    Window \(windowTitle ?? "UNKNOWN")")
-
-                        rects.append(contentsOf: allRects(node: window))
-                    }
-                } catch {
-                    print("Error element details: \(error)")
-                }
-            }
-
-            // convert back to screen coordinates
-            await overlayManager.showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
-            print("------<END>------")
+        let windowRects = visibleWindows.compactMap { (window) -> NSRect? in
+            guard
+                let dict = window["kCGWindowBounds"] as? [String: CGFloat],
+                let x = dict["X"],
+                let y = dict["Y"],
+                let width = dict["Width"],
+                let height = dict["Height"]
+            else { return nil }
+            return NSScreen.screenToAccessibility(rect: .init(x: x, y: y, width: width, height: height))
         }
+
+        print("-----<START>-----")
+        for window in windowRects {
+            print("Window: \(window)")
+        }
+        print("------<END>------")
+
+        overlayManager.showRects(windowRects)
+
+//        let now = Date.now
+//        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
+//        lastUpdate = now
+//
+//        Task { @ElementActor in
+//            let elements = await access!.elementsIntersecting(rect: mouseHitbox)
+//            await overlayManager.showRects(from: elements)
+//        }
     }
 
     func checkScreenPositions() {

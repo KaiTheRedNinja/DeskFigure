@@ -57,6 +57,7 @@ extension ElementActor {
                 lock.unlock(withCondition: 1)
                 CFRunLoopRun()
             }
+            thread.qualityOfService = .userInteractive // increase QOS
             thread.start()
             lock.lock(whenCondition: 1)
             thread.name = "Element"
