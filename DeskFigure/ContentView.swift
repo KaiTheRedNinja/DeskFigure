@@ -4,14 +4,13 @@ import Element
 import Access
 
 struct ContentView: View {
-    @State var access: Access?
-    @State var overlayManager: OverlayManager!
+    @State var overlayManager: OverlayManager = .init()
     @State var checkTimer = Timer.publish(every: 5, on: .main, in: .default).autoconnect()
 
     @State var lastUpdate: Date = .distantPast
 
     var body: some View {
-        if access != nil {
+        if overlayManager.access != nil {
             accessGrantedScreen
         } else {
             checkAccessScreen
@@ -28,7 +27,6 @@ struct ContentView: View {
                 NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
                     updateMousePosition()
                 }
-                overlayManager = .init()
                 overlayManager.createOverlays()
             }
     }
@@ -136,10 +134,12 @@ struct ContentView: View {
     }
 
     func checkAccess() {
+        guard overlayManager.access == nil else { return }
         Task {
             print("Checking status...")
-            access = await Access()
+            let access = await Access()
             print("Status: \(access == nil)")
+            overlayManager.access = access
         }
     }
 }

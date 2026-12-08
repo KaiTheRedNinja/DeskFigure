@@ -10,9 +10,16 @@ import Access
 import Element
 
 /// Manages overlays over several screens
+@Observable
 @MainActor
 class OverlayManager {
-    var windows: [OverlayWindow] = []
+    var access: Access?
+    @ObservationIgnored var windows: [OverlayWindow] = []
+
+    init() {
+        self.access = nil
+        self.windows = []
+    }
 
     func teardown() {
         for window in windows {
@@ -33,6 +40,8 @@ class OverlayManager {
             windows.append(overlay)
         }
     }
+
+    
 
     /// Displays rectangles derived from an element node
     func showRects(from report: IntersectionReport) {
