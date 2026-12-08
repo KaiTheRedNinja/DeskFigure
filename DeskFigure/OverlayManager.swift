@@ -44,12 +44,13 @@ class OverlayManager {
     /// Displays rectangles derived from elements intersecting a given target
     @ElementActor
     func showRects(intersecting target: NSRect) async {
+        // Determine the order of windows using CGWindow
         let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
         let infoList = windowsListInfo as! [[String:Any]]
         let visibleWindows = infoList.filter{ $0["kCGWindowLayer"] as! Int == 0 }
 
-        struct WindowID: Equatable {
+        struct WindowID: Hashable {
             var appPID: pid_t
             var bounds: NSRect
 
@@ -70,23 +71,14 @@ class OverlayManager {
                 self.bounds = NSScreen.screenToAccessibility(rect: .init(x: x, y: y, width: width, height: height))
             }
         }
-
+        // back first, front last
         let windowOrder = visibleWindows.compactMap { WindowID(details: $0) }
+        var windowOrderForID: [WindowID: Int] = [:]
+        for (index, windowId) in windowOrder.enumerated() { windowOrderForID[windowId] = index }
 
-        print("Window order 1: \(windowOrder)")
-
-        func allRects(node: ElementNode) -> [NSRect] {
-            var results: [NSRect] = []
-            if let frame = node.frame { results.append(frame) }
-            for child in node.children {
-                results.append(contentsOf: allRects(node: child))
-            }
-            return results
-        }
-
-        var rects: [NSRect] = []
+        // determine the windows using the accessibility API
         let elements = await access!.elementsIntersecting(rect: target)
-        var accessibilityWindowOrder: [WindowID] = []
+        var accessibilityWindows: [(WindowID, ElementNode)] = []
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
@@ -97,25 +89,53 @@ class OverlayManager {
                     continue
                 }
                 for window in app.windows {
-                    let windowTitle = try window.element.getAttribute(.title) as? String
-                    let windowFrame = try window.element.getAttribute(.frame) as? NSRect
-
-                    print("    Window \(windowTitle ?? "UNKNOWN")")
-                    if let windowFrame {
-                        accessibilityWindowOrder.append(.init(appPID: app.appPID, bounds: windowFrame))
+                    guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else {
+                        print("    Window has no frame")
+                        continue
                     }
-                    rects.append(contentsOf: allRects(node: window))
+                    accessibilityWindows.append((WindowID(appPID: app.appPID, bounds: windowFrame), window))
                 }
             } catch {
                 print("Error element details: \(error)")
             }
         }
 
-        print("Window order 1: \(accessibilityWindowOrder)")
+        // we now have the windows from the accessibility API, we sort them according to windowOrder
+        // windows that are not present in windowOrder are assumed to be at the back
+        accessibilityWindows.sort { (lhs, rhs) in
+            windowOrderForID[lhs.0] ?? -1 < windowOrderForID[rhs.0] ?? -1
+        }
 
-        // convert back to screen coordinates
-        await showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
+        // add the rects in each window to an array of rects
+//        var elementRects: [NSRect] = []
+//        var windowRects: [NSRect] = []
+
+        print("------<STA>------")
+        for (_, window) in accessibilityWindows {
+            do {
+                guard let title = try window.element.getAttribute(.title) as? String else { continue }
+                guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
+
+                print("Window \(title) at \(windowFrame)")
+            } catch {
+                print("Errors getting window: \(error)")
+            }
+        }
         print("------<END>------")
+//
+//        func allRects(node: ElementNode) -> [NSRect] {
+//            var results: [NSRect] = []
+//            if let frame = node.frame { results.append(frame) }
+//            for child in node.children {
+//                results.append(contentsOf: allRects(node: child))
+//            }
+//            return results
+//        }
+//
+//        print("Window order 1: \(accessibilityWindowOrder)")
+//
+//        // convert back to screen coordinates
+//        await showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
     }
 
     /// Shows rectangles on all windows
@@ -182,5 +202,47 @@ class OverlayContentView: NSView {
         let rectangle = NSBezierPath(rect: self.bounds)
         rectangle.lineWidth = 10
         rectangle.stroke()
+    }
+}
+
+extension NSRect {
+    func subtracting(tool: NSRect) -> [NSRect] {
+        if tool.contains(self) { return [] }        // if self is completely occluded, no part is left
+        if !tool.intersects(self) { return [self] } // if self does not intersect the tool at all, all of it is preserved
+
+        // taking coordinates as down-right positive,
+
+        var parts: [NSRect] = []
+        if self.minX < tool.minX {
+            // the LHS of self is visible, form a rect
+            parts.append(.init(x: self.minX, y: self.minY, width: tool.minX - self.minX, height: self.height))
+        }
+        if tool.maxX < self.maxX {
+            // the RHS of self is visible, form a rect
+            parts.append(.init(x: tool.maxX, y: self.minY, width: self.maxX - tool.maxX, height: self.height))
+        }
+        if self.minY < tool.minY {
+            // the top of self is visible, form a rect but excluding the left/right that pokes out of tool
+            parts.append(
+                .init(
+                    minX: max(self.minX, tool.minX),
+                    minY: self.minY,
+                    maxX: min(self.maxX, tool.maxX),
+                    maxY: tool.minY
+                )
+            )
+        }
+        if tool.maxY < self.maxY {
+            // the bottom of the shelf is visible, form a rect but excluding the left/right that pokes out of tool
+            parts.append(
+                .init(
+                    minX: max(self.minX, tool.minX),
+                    minY: tool.maxY,
+                    maxX: min(self.maxX, tool.maxX),
+                    maxY: tool.maxY
+                )
+            )
+        }
+        return parts
     }
 }

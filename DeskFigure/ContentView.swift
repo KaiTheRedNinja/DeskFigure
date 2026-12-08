@@ -139,4 +139,8 @@ extension NSRect {
     init(center: CGPoint, size: CGSize) {
         self.init(origin: .init(x: center.x - size.width/2, y: center.y - size.height/2), size: size)
     }
+
+    init(minX: CGFloat, minY: CGFloat, maxX: CGFloat, maxY: CGFloat) {
+        self.init(x: minX, y: minY, width: maxX-minX, height: maxY-minY)
+    }
 }
