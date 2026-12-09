@@ -32,8 +32,6 @@ struct ContentView: View {
     }
 
     func updateMousePosition() {
-//        print("Mouse at ", NSEvent.mouseLocation)
-
         let now = Date.now
         guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
         lastUpdate = now
@@ -47,6 +45,8 @@ struct ContentView: View {
             width: 20,
             height: 20
         ))
+
+        print("Mouse at ", mouseHitbox.center)
 
         Task {
             await overlayManager.showRects(intersecting: mouseHitbox)

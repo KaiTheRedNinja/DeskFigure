@@ -78,7 +78,7 @@ class OverlayManager {
 
         // determine the windows using the accessibility API
         let elements = await access!.elementsIntersecting(rect: target)
-        var accessibilityWindows: [(WindowID, ElementNode)] = []
+        var accessibilityWindows: [(WindowID, ElementNode, String?)] = []
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
@@ -90,11 +90,11 @@ class OverlayManager {
                     continue
                 }
                 for window in app.windows {
-                    guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else {
+                    guard let windowFrame = window.frame else {
                         print("    Window has no frame")
                         continue
                     }
-                    accessibilityWindows.append((WindowID(appPID: app.appPID, bounds: windowFrame), window))
+                    accessibilityWindows.append((WindowID(appPID: app.appPID, bounds: NSScreen.screenToAccessibility(rect: windowFrame)), window, appName))
                 }
             } catch {
                 print("Error element details: \(error)")
@@ -124,16 +124,16 @@ class OverlayManager {
         }
 
         print("------<STA>------")
-        for (_, window) in accessibilityWindows {
+        for (_, window, appName) in accessibilityWindows {
             do {
-                guard let title = try window.element.getAttribute(.title) as? String else { continue }
+//                guard let title = try window.element.getAttribute(.title) as? String else { continue }
                 guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
 
                 // get all the rects
                 var elementsInWindow = allRects(node: window)
                 // remove ones that are occluded
                 for windowRect in windowRects {
-                    elementsInWindow = elementsInWindow.flatMap { $0.subtracting(tool: windowRect) }
+                    elementsInWindow = elementsInWindow.flatMap { $0.subtracting(tool: windowRect, ignoreIfToolEnclosed: true) }
                 }
                 // ensure that any element frames do not exceed the window's frame
                 elementsInWindow = elementsInWindow.compactMap { $0.masking(using: windowFrame) }
@@ -142,7 +142,7 @@ class OverlayManager {
                 elementRects.append(contentsOf: elementsInWindow)
                 windowRects.append(windowFrame)
 
-                print("Window \(title) at \(windowFrame) has \(elementsInWindow) fragments")
+                print("Window from \(appName ?? "UNKNOWN") at \(windowFrame) has \(elementsInWindow.count) fragments")
             } catch {
                 print("Errors getting window: \(error)")
             }
@@ -221,7 +221,12 @@ class OverlayContentView: NSView {
 }
 
 extension NSRect {
-    func subtracting(tool: NSRect) -> [NSRect] {
+    /// Returns the result of subtracting a tool from another
+    ///
+    /// - tool: The NSRect to remove
+    /// - ignoreIfToolEnclosed: If this is set to true, it returns `self` if `tool` is contained by `self`
+    func subtracting(tool: NSRect, ignoreIfToolEnclosed: Bool = false) -> [NSRect] {
+        if ignoreIfToolEnclosed, self.contains(tool) { return [self] } // if tool is completely occluded and we are meant to ignore it
         if tool.contains(self) { return [] }        // if self is completely occluded, no part is left
         if !tool.intersects(self) { return [self] } // if self does not intersect the tool at all, all of it is preserved
 
