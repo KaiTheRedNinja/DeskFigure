@@ -149,29 +149,3 @@ struct ContentView: View {
         }
     }
 }
-
-extension NSScreen {
-    // accessibility corners are measured from the top-left corner of the main screen, right-down positive
-    // but the mouse (and the screen) measures from the bottom-left corner of the main screen, right-up positive
-
-    /// Converts screen coordinates to accessibility coordinates, and vice versa (the same function should do both ways)
-    static func screenToAccessibility(rect: NSRect) -> NSRect {
-        guard let main = NSScreen.main else { return rect }
-        // subtract screen height to center it at the bottom of the page
-        return .init(center: .init(x: rect.midX, y: main.frame.height - rect.midY), size: rect.size)
-    }
-}
-
-extension NSRect {
-    var center: CGPoint {
-        .init(x: midX, y: midY)
-    }
-
-    init(center: CGPoint, size: CGSize) {
-        self.init(origin: .init(x: center.x - size.width/2, y: center.y - size.height/2), size: size)
-    }
-
-    init(minX: CGFloat, minY: CGFloat, maxX: CGFloat, maxY: CGFloat) {
-        self.init(x: minX, y: minY, width: maxX-minX, height: maxY-minY)
-    }
-}
