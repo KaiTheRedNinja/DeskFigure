@@ -88,3 +88,12 @@ extension NSRect {
     }
 }
 
+extension NSSize {
+    func scaled(by scale: CGFloat) -> NSSize {
+        .init(width: self.width * scale, height: self.height * scale)
+    }
+}
+
+func clip<C: Comparable>(min minValue: C, _ value: C, max maxValue: C) -> C {
+    max(minValue, min(value, maxValue))
+}

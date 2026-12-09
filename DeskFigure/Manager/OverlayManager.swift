@@ -15,18 +15,18 @@ import Input
 @MainActor
 class OverlayManager {
     var access: Access?
-    var rects: [NSRect] = []
-    var player: NSRect = .zero
-    var pressedKeys: Set<InputKeyCode> = []
-
+    @ObservationIgnored var elements: [RenderedElementNode] = []
+    @ObservationIgnored var player: Player = .zero
+    @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
     @ObservationIgnored var windows: [OverlayWindow] = []
+    @ObservationIgnored var timeSinceLastAccessibilityUpdate: TimeInterval = 0
 
     init() {
         self.access = nil
         self.windows = []
-        self.rects = []
+        self.elements = []
         self.pressedKeys = []
-        self.player = .init(origin: .zero, size: .init(width: 30, height: 50))
+        self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero)
     }
 
     func teardown() {
@@ -54,6 +54,37 @@ class OverlayManager {
     /// Updates player movement
     func updatePlayerMovement(dt: TimeInterval) {
         print("Currently pressed buttons: \(pressedKeys)")
+
+        if pressedKeys.contains(.keyboardA) { player.velocity.width -= 500*dt }
+        if pressedKeys.contains(.keyboardD) { player.velocity.width += 500*dt }
+        if pressedKeys.contains(.keyboardW) { player.velocity.height += 500*dt }
+        if pressedKeys.contains(.keyboardS) { player.velocity.height -= 500*dt }
+        player.velocity = .init(
+            width: clip(min: -500, player.velocity.width, max: 500),
+            height: clip(min: -500, player.velocity.height, max: 500)
+        )
+
+        // drag
+        if pressedKeys.isEmpty {
+            player.velocity = player.velocity.scaled(by: 1 - min(1, 10*dt))
+        }
+
+        // update position
+        player.frame.origin = .init(
+            x: player.frame.origin.x + player.velocity.width*dt,
+            y: player.frame.origin.y + player.velocity.height*dt
+        )
+
+        timeSinceLastAccessibilityUpdate += dt
+        if timeSinceLastAccessibilityUpdate > 0.1 {
+            timeSinceLastAccessibilityUpdate = 0
+            Task {
+                print("Checking accessibility")
+                await showRects(intersecting: NSScreen.screenToAccessibility(rect: player.frame))
+            }
+        }
+        // update UI anyway
+        updateRects()
     }
 
     /// Displays rectangles derived from elements intersecting a given target
@@ -123,12 +154,12 @@ class OverlayManager {
         }
 
         // add the rects in each window to an array of rects
-        var elementRects: [NSRect] = []
+        var elementRects: [RenderedElementNode] = []
         var windowRects: [NSRect] = []
 
-        func allRects(node: ElementNode) -> [NSRect] {
-            var results: [NSRect] = []
-            if let frame = node.frame { results.append(frame) }
+        func allRects(node: ElementNode) -> [RenderedElementNode] {
+            var results: [RenderedElementNode] = []
+            if let frame = node.frame { results.append(.init(frame: frame, element: node.element)) }
             for child in node.children {
                 guard let childFrame = child.frame,
                       !windowRects.contains(where: { $0.contains(childFrame) })
@@ -165,10 +196,10 @@ class OverlayManager {
         print("------<END>------")
 
         // convert back to screen coordinates
-        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
-        let finalElements = elementRects.map { NSScreen.screenToAccessibility(rect: $0) }
+//        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
+        let finalElements = elementRects.map { RenderedElementNode(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
         Task { @MainActor in
-            self.rects = finalElements
+            self.elements = finalElements
             updateRects()
         }
     }
@@ -177,10 +208,12 @@ class OverlayManager {
     func updateRects() {
         for window in windows {
             // determine which rects to show
-            var renderedRects = rects.filter { $0.intersects(window.frame) }.map { RenderRect(rect: $0, color: .green) }
+            var renderedRects = elements.filter { $0.frame.intersects(window.frame) }.map {
+                RenderRect(rect: $0.frame, color: .green)
+            }
 
-            if player.intersects(window.frame) {
-                renderedRects.append(RenderRect(rect: player, color: .red))
+            if player.frame.intersects(window.frame) {
+                renderedRects.append(RenderRect(rect: player.frame, color: .red))
             }
 
             // render them
