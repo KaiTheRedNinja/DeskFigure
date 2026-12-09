@@ -68,7 +68,7 @@ class OverlayManager {
                       let height = bounds["Height"]
                 else { return nil }
                 self.appPID = pid
-                self.bounds = NSScreen.screenToAccessibility(rect: .init(x: x, y: y, width: width, height: height))
+                self.bounds = .init(x: x, y: y, width: width, height: height)
             }
         }
         // back first, front last
@@ -107,8 +107,20 @@ class OverlayManager {
         }
 
         // add the rects in each window to an array of rects
-//        var elementRects: [NSRect] = []
-//        var windowRects: [NSRect] = []
+        var elementRects: [NSRect] = []
+        var windowRects: [NSRect] = []
+
+        func allRects(node: ElementNode) -> [NSRect] {
+            var results: [NSRect] = []
+            if let frame = node.frame { results.append(frame) }
+            for child in node.children {
+                guard let childFrame = child.frame,
+                      !windowRects.contains(where: { $0.contains(childFrame) })
+                else { continue }
+                results.append(contentsOf: allRects(node: child))
+            }
+            return results
+        }
 
         print("------<STA>------")
         for (_, window) in accessibilityWindows {
@@ -116,26 +128,25 @@ class OverlayManager {
                 guard let title = try window.element.getAttribute(.title) as? String else { continue }
                 guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
 
-                print("Window \(title) at \(windowFrame)")
+                // get all the rects
+                var elementsInWindow = allRects(node: window)
+                // remove ones that are occluded
+                for windowRect in windowRects {
+                    elementsInWindow = elementsInWindow.flatMap { $0.subtracting(tool: windowRect) }
+                }
+                elementRects.append(contentsOf: elementsInWindow)
+
+                windowRects.append(windowFrame)
+
+                print("Window \(title) at \(windowFrame) has \(elementsInWindow) fragments")
             } catch {
                 print("Errors getting window: \(error)")
             }
         }
         print("------<END>------")
-//
-//        func allRects(node: ElementNode) -> [NSRect] {
-//            var results: [NSRect] = []
-//            if let frame = node.frame { results.append(frame) }
-//            for child in node.children {
-//                results.append(contentsOf: allRects(node: child))
-//            }
-//            return results
-//        }
-//
-//        print("Window order 1: \(accessibilityWindowOrder)")
-//
-//        // convert back to screen coordinates
-//        await showRects(rects.map { NSScreen.screenToAccessibility(rect: $0) })
+
+        // convert back to screen coordinates
+        await showRects(elementRects.map { NSScreen.screenToAccessibility(rect: $0) })
     }
 
     /// Shows rectangles on all windows
