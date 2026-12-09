@@ -82,6 +82,7 @@ class OverlayManager {
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
+                guard appName != "DeskFigure" else { continue } // ignore our own window
                 let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
                 print("App \(appName ?? "UNKNOWN")")
                 if isHidden == true {
@@ -134,8 +135,11 @@ class OverlayManager {
                 for windowRect in windowRects {
                     elementsInWindow = elementsInWindow.flatMap { $0.subtracting(tool: windowRect) }
                 }
-                elementRects.append(contentsOf: elementsInWindow)
+                // ensure that any element frames do not exceed the window's frame
+                elementsInWindow = elementsInWindow.compactMap { $0.masking(using: windowFrame) }
 
+                // add the window's elements and frame
+                elementRects.append(contentsOf: elementsInWindow)
                 windowRects.append(windowFrame)
 
                 print("Window \(title) at \(windowFrame) has \(elementsInWindow) fragments")
@@ -255,5 +259,15 @@ extension NSRect {
             )
         }
         return parts
+    }
+
+    /// Crops a rect using a tool. Returns `nil` if the resulting crop results in a null rectangle.
+    func masking(using tool: NSRect) -> NSRect? {
+        let intersection = self.intersection(tool)
+        if intersection == NSRect.null {
+            return nil
+        } else {
+            return intersection
+        }
     }
 }
