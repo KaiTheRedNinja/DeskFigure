@@ -55,18 +55,41 @@ class OverlayManager {
     func updatePlayerMovement(dt: TimeInterval) {
         print("Currently pressed buttons: \(pressedKeys)")
 
-        if pressedKeys.contains(.keyboardA) { player.velocity.width -= 500*dt }
-        if pressedKeys.contains(.keyboardD) { player.velocity.width += 500*dt }
-        if pressedKeys.contains(.keyboardW) { player.velocity.height += 500*dt }
-        if pressedKeys.contains(.keyboardS) { player.velocity.height -= 500*dt }
+        let horizontalAcceleration: CGFloat = 5000
+        let jumpVelocity: CGFloat = 1200
+        let maxHorizontalVelocity: CGFloat = 750
+        let deceleration: CGFloat = 8000
+        let gravityUp: CGFloat = 2800
+        let gravityDown: CGFloat = gravityUp * 1.5
+
+        if player.frame.origin.y > 0 {
+            if player.velocity.height > 0 {
+                player.velocity.height -= gravityUp*dt
+            } else {
+                player.velocity.height -= gravityDown*dt
+            }
+        } else {
+            player.frame.origin.y = 0
+            player.velocity.height = 0
+        }
+
+        if pressedKeys.contains(.keyboardA) { player.velocity.width -= horizontalAcceleration*dt }
+        if pressedKeys.contains(.keyboardD) { player.velocity.width += horizontalAcceleration*dt }
+        if pressedKeys.contains(.keyboardW), player.velocity.height == 0 { player.velocity.height = jumpVelocity }
+//        if pressedKeys.contains(.keyboardS) { player.velocity.height = 0 }
         player.velocity = .init(
-            width: clip(min: -500, player.velocity.width, max: 500),
-            height: clip(min: -500, player.velocity.height, max: 500)
+            width: clip(min: -maxHorizontalVelocity, player.velocity.width, max: maxHorizontalVelocity),
+            height: player.velocity.height
         )
 
         // drag
-        if pressedKeys.isEmpty {
-            player.velocity = player.velocity.scaled(by: 1 - min(1, 10*dt))
+        if pressedKeys.isEmpty, player.velocity.height == 0 { // TODO: instead of checking if vertical velocity == 0, check if on the ground
+            if player.velocity.width > 0 {
+                // player moving to the right, decelerate to the left
+                player.velocity.width = max(0, player.velocity.width - deceleration*dt)
+            } else if player.velocity.width < 0 {
+                player.velocity.width = min(0, player.velocity.width + deceleration*dt)
+            }
         }
 
         // update position
