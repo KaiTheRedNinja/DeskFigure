@@ -32,7 +32,9 @@ class OverlayManager {
     func createOverlays() {
         teardown()
 
-        for screen in NSScreen.screens {
+        // creates an overlay for the main screen ONLY
+        if let screen = NSScreen.main {
+        // for screen in NSScreen.screens {
             let frame = screen.frame
             let overlay = OverlayWindow()
             overlay.setFrame(frame, display: true)
@@ -150,6 +152,7 @@ class OverlayManager {
         print("------<END>------")
 
         // convert back to screen coordinates
+        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
         await showRects(elementRects.map { NSScreen.screenToAccessibility(rect: $0) })
     }
 
@@ -204,19 +207,25 @@ class OverlayContentView: NSView {
     var rects: [NSRect] = []
 
     override func draw(_ dirtyRect: NSRect) {
+        // draw a border rect
+        NSColor.red.setStroke()
+        let rectangle = NSBezierPath(rect: self.bounds)
+        rectangle.lineWidth = 5
+        rectangle.stroke()
+
         // redraw all rectangles that intersect the dirty rect, and that are inside the view's bounds
         NSColor.green.setStroke()
         for rect in rects where rect.intersects(dirtyRect) && rect.intersects(bounds) {
             let rectangle = NSBezierPath(rect: rect)
-            rectangle.lineWidth = 5
+            rectangle.lineWidth = 1
             rectangle.stroke()
-        }
 
-        // draw a border rect
-        NSColor.red.setStroke()
-        let rectangle = NSBezierPath(rect: self.bounds)
-        rectangle.lineWidth = 10
-        rectangle.stroke()
+            let text = NSString(string: "\(rect)")
+            let textFontAttributes = [
+                NSAttributedString.Key.foregroundColor: NSColor.green
+            ]
+            text.draw(at: rect.origin, withAttributes: textFontAttributes)
+        }
     }
 }
 
