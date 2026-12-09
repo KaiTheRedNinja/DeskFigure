@@ -8,17 +8,25 @@
 import SwiftUI
 import Access
 import Element
+import Input
 
 /// Manages overlays over several screens
 @Observable
 @MainActor
 class OverlayManager {
     var access: Access?
+    var rects: [NSRect] = []
+    var player: NSRect = .zero
+    var pressedKeys: Set<InputKeyCode> = []
+
     @ObservationIgnored var windows: [OverlayWindow] = []
 
     init() {
         self.access = nil
         self.windows = []
+        self.rects = []
+        self.pressedKeys = []
+        self.player = .init(origin: .zero, size: .init(width: 30, height: 50))
     }
 
     func teardown() {
@@ -41,6 +49,11 @@ class OverlayManager {
             overlay.makeKeyAndOrderFront(nil)
             windows.append(overlay)
         }
+    }
+
+    /// Updates player movement
+    func updatePlayerMovement(dt: TimeInterval) {
+        print("Currently pressed buttons: \(pressedKeys)")
     }
 
     /// Displays rectangles derived from elements intersecting a given target
@@ -153,14 +166,23 @@ class OverlayManager {
 
         // convert back to screen coordinates
         elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
-        await showRects(elementRects.map { NSScreen.screenToAccessibility(rect: $0) })
+        let finalElements = elementRects.map { NSScreen.screenToAccessibility(rect: $0) }
+        Task { @MainActor in
+            self.rects = finalElements
+            updateRects()
+        }
     }
 
     /// Shows rectangles on all windows
-    func showRects(_ rects: [NSRect]) {
+    func updateRects() {
         for window in windows {
             // determine which rects to show
-            let renderedRects = rects.filter { $0.intersects(window.frame) }
+            var renderedRects = rects.filter { $0.intersects(window.frame) }.map { RenderRect(rect: $0, color: .green) }
+
+            if player.intersects(window.frame) {
+                renderedRects.append(RenderRect(rect: player, color: .red))
+            }
+
             // render them
             window.overlayContentView.rects = renderedRects
             window.overlayContentView.setNeedsDisplay(window.frame)
@@ -204,7 +226,7 @@ class OverlayWindow: NSPanel {
 }
 
 class OverlayContentView: NSView {
-    var rects: [NSRect] = []
+    var rects: [RenderRect] = []
 
     override func draw(_ dirtyRect: NSRect) {
         // draw a border rect
@@ -214,19 +236,24 @@ class OverlayContentView: NSView {
         rectangle.stroke()
 
         // redraw all rectangles that intersect the dirty rect, and that are inside the view's bounds
-        NSColor.green.setStroke()
-        for rect in rects where rect.intersects(dirtyRect) && rect.intersects(bounds) {
-            let rectangle = NSBezierPath(rect: rect)
+        for rect in rects where rect.rect.intersects(dirtyRect) && rect.rect.intersects(bounds) {
+            rect.color.setStroke()
+            let rectangle = NSBezierPath(rect: rect.rect)
             rectangle.lineWidth = 1
             rectangle.stroke()
 
             let text = NSString(string: "\(rect)")
             let textFontAttributes = [
-                NSAttributedString.Key.foregroundColor: NSColor.green
+                NSAttributedString.Key.foregroundColor: rect.color
             ]
-            text.draw(at: rect.origin, withAttributes: textFontAttributes)
+            text.draw(at: rect.rect.origin, withAttributes: textFontAttributes)
         }
     }
+}
+
+struct RenderRect {
+    var rect: NSRect
+    var color: NSColor
 }
 
 extension NSRect {

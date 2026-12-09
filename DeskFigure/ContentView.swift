@@ -2,10 +2,11 @@ import SwiftUI
 import Combine
 import Element
 import Access
+import Input
 
 struct ContentView: View {
     @State var overlayManager: OverlayManager = .init()
-    @State var checkTimer = Timer.publish(every: 5, on: .main, in: .default).autoconnect()
+    @State var movementTimer = Timer.publish(every: 1/60, on: .main, in: .default).autoconnect()
 
     @State var lastUpdate: Date = .distantPast
 
@@ -20,14 +21,41 @@ struct ContentView: View {
     var accessGrantedScreen: some View {
         Text("Access granted!")
             .onAppear {
-                NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) {
-                    updateMousePosition()
-                    return $0
+//                NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved]) {
+//                    updateMousePosition()
+//                    return $0
+//                }
+//                NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
+//                    updateMousePosition()
+//                }
+                NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
+                    if let cgEvent = event.cgEvent,
+                       let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
+                        if event.type == .keyDown {
+                            overlayManager.pressedKeys.insert(keyCode)
+                        } else {
+                            overlayManager.pressedKeys.remove(keyCode)
+                        }
+                    }
                 }
-                NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { _ in
-                    updateMousePosition()
+                NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
+                    if let cgEvent = event.cgEvent,
+                       let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
+                        if event.type == .keyDown {
+                            overlayManager.pressedKeys.insert(keyCode)
+                        } else {
+                            overlayManager.pressedKeys.remove(keyCode)
+                        }
+                    }
+                    return nil
                 }
                 overlayManager.createOverlays()
+            }
+            .onReceive(movementTimer) { movement in
+                let now = Date.now
+                let dt = now.timeIntervalSince(lastUpdate)
+                lastUpdate = now
+                overlayManager.updatePlayerMovement(dt: dt)
             }
     }
 
@@ -103,7 +131,10 @@ struct ContentView: View {
         .onAppear {
             checkAccess()
         }
-        .onReceive(checkTimer) { _ in
+        .onReceive(movementTimer) { _ in
+            let now = Date.now
+            if now.timeIntervalSince(lastUpdate) < 5 { return }
+            lastUpdate = now
             checkAccess()
         }
     }
