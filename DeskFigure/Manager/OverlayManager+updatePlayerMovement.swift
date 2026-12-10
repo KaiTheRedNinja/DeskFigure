@@ -62,7 +62,7 @@ extension OverlayManager {
         }
 
         // drag
-        if pressedKeys.isEmpty, player.isGrounded {
+        if (pressedKeys.isEmpty && player.isGrounded) || climbing {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(0, player.velocity.width - deceleration*dt)

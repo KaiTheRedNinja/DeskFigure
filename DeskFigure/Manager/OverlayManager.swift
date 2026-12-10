@@ -40,9 +40,7 @@ class OverlayManager {
     func createOverlays() {
         teardown()
 
-        // creates an overlay for the main screen ONLY
-        if let screen = NSScreen.main {
-        // for screen in NSScreen.screens {
+        for screen in NSScreen.screens {
             let frame = screen.frame
             let overlay = OverlayWindow()
             overlay.setFrame(frame, display: true)

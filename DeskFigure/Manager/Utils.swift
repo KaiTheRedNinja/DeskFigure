@@ -13,7 +13,8 @@ extension NSScreen {
 
     /// Converts screen coordinates to accessibility coordinates, and vice versa (the same function should do both ways)
     static func screenToAccessibility(rect: NSRect) -> NSRect {
-        guard let main = NSScreen.main else { return rect }
+        let mainDisplayId = CGMainDisplayID()
+        guard let main = NSScreen.screens.first(where: { $0.cgDirectDisplayID == mainDisplayId }) else { return rect }
         // subtract screen height to center it at the bottom of the page
         return .init(center: .init(x: rect.midX, y: main.frame.height - rect.midY), size: rect.size)
     }
