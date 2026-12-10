@@ -17,8 +17,14 @@ class OverlayContentView: NSView {
         rectangle.lineWidth = 5
         rectangle.stroke()
 
-        // redraw all rectangles that intersect the dirty rect, and that are inside the view's bounds
-        for rect in rects where rect.rect.intersects(dirtyRect) && rect.rect.intersects(bounds) {
+        let desc = NSString(string: "\(rects.count) rectangles")
+        let descFontAttributes = [
+            NSAttributedString.Key.foregroundColor: NSColor.red
+        ]
+        desc.draw(at: .init(x: 50, y: 50), withAttributes: descFontAttributes)
+
+        // redraw all rectangles that are inside the view's bounds
+        for rect in rects where rect.rect.intersects(bounds) {
             rect.color.setStroke()
             let rectangle = NSBezierPath(rect: rect.rect)
             rectangle.lineWidth = 1

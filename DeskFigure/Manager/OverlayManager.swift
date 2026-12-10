@@ -179,9 +179,22 @@ class OverlayManager {
                 renderedRects.append(RenderRect(rect: player.searchRegion, color: .purple))
             }
 
+            // map to the overlay's coordinate space by subtracting the origin
+            renderedRects = renderedRects.map { rect in
+                .init(rect: .init(
+                        origin: .init(
+                            x: rect.rect.minX - window.frame.minX,
+                            y: rect.rect.minY - window.frame.minY
+                        ),
+                        size: rect.rect.size
+                    ),
+                    color: rect.color
+                )
+            }
+
             // render them
             window.overlayContentView.rects = renderedRects
-            window.overlayContentView.setNeedsDisplay(window.frame)
+            window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
     }
 }
