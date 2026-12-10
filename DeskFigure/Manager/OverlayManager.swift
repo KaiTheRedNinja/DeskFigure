@@ -64,7 +64,7 @@ class OverlayManager {
             Task {
                 await showRects(intersecting: NSScreen.screenToAccessibility(rect: .init(
                     center: player.frame.center,
-                    size: .init(width: player.frame.width*2, height: player.frame.height*2)
+                    size: .init(width: player.frame.width*3, height: player.frame.height*5)
                 )))
             }
         }
@@ -103,7 +103,7 @@ class OverlayManager {
         }
 
         // drag
-        if player.isGrounded {
+        if pressedKeys.isEmpty, player.isGrounded {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(0, player.velocity.width - deceleration*dt)
@@ -133,25 +133,17 @@ class OverlayManager {
             minX: min(newFrame.minX, oldFrame.minX),
             minY: newFrame.minY,
             maxX: max(newFrame.maxX, oldFrame.maxX),
-            maxY: oldFrame.minY
+            maxY: oldFrame.minY + 6 // small upwards snap tolerance, accounts for moving windows
         )
         var highestIntersectingYLevel: CGFloat?
         if smearRect.minY < 0 {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
-        for obstacle in elements {
-            let topHitbox = NSRect(
-                origin: .init(x: obstacle.frame.minX, y: obstacle.frame.maxY),
-                size: .init(width: obstacle.frame.width, height: 0)
-            )
-            let bottomHitbox = NSRect(
-                origin: .init(x: obstacle.frame.minX, y: obstacle.frame.minY),
-                size: .init(width: obstacle.frame.width, height: 0)
-            )
-            if smearRect.intersects(topHitbox) {
-                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, obstacle.frame.maxY)
-            } else if smearRect.intersects(bottomHitbox) {
-                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, obstacle.frame.minY)
+        for obstacle in elements where obstacle.frame.intersects(smearRect) {
+            // the obstacle intersects! Determine if the floor is squeezed between the two layers
+            let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
+            for floorYLevel in floorYLevels where smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY {
+                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, floorYLevel)
             }
         }
         guard let highestIntersectingYLevel else {
