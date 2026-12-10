@@ -55,6 +55,20 @@ class OverlayManager {
     func updatePlayerMovement(dt: TimeInterval) {
         print("Currently pressed buttons: \(pressedKeys)")
 
+        defer { updateRects() }
+
+        // update obstacle rects at 10Hz. Any faster and we will start to face issues.
+        timeSinceLastAccessibilityUpdate += dt
+        if timeSinceLastAccessibilityUpdate > 0.1 {
+            timeSinceLastAccessibilityUpdate = 0
+            Task {
+                await showRects(intersecting: NSScreen.screenToAccessibility(rect: .init(
+                    center: player.frame.center,
+                    size: .init(width: player.frame.width*2, height: player.frame.height*2)
+                )))
+            }
+        }
+
         let horizontalAcceleration: CGFloat = 5000
         let jumpVelocity: CGFloat = 1200
         let maxHorizontalVelocity: CGFloat = 750
@@ -62,28 +76,34 @@ class OverlayManager {
         let gravityUp: CGFloat = 2800
         let gravityDown: CGFloat = gravityUp * 1.5
 
-        if player.frame.origin.y > 0 {
-            if player.velocity.height > 0 {
-                player.velocity.height -= gravityUp*dt
-            } else {
-                player.velocity.height -= gravityDown*dt
-            }
-        } else {
-            player.frame.origin.y = 0
-            player.velocity.height = 0
-        }
+        // 1. Apply player input
+        // 2. Apply jump impulse and gravity
+        // 3. Apply drag
+        // 4. Determine new position
+        // 5. Determine if, between the new position and the ground, there is a ground tile.
+        // 6. If there is, set velocity to 0 and move the player to where the ground tile was.
 
+        // Player input and jump impulse
         if pressedKeys.contains(.keyboardA) { player.velocity.width -= horizontalAcceleration*dt }
         if pressedKeys.contains(.keyboardD) { player.velocity.width += horizontalAcceleration*dt }
-        if pressedKeys.contains(.keyboardW), player.velocity.height == 0 { player.velocity.height = jumpVelocity }
-//        if pressedKeys.contains(.keyboardS) { player.velocity.height = 0 }
-        player.velocity = .init(
+        if pressedKeys.contains(.keyboardW), player.isGrounded {
+            player.velocity.height = jumpVelocity
+            player.isGrounded = false
+        }
+        player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width, max: maxHorizontalVelocity),
             height: player.velocity.height
         )
 
+        // gravity
+        if player.velocity.height > 0 {
+            player.velocity.height -= gravityUp*dt
+        } else {
+            player.velocity.height -= gravityDown*dt
+        }
+
         // drag
-        if pressedKeys.isEmpty, player.velocity.height == 0 { // TODO: instead of checking if vertical velocity == 0, check if on the ground
+        if player.isGrounded {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(0, player.velocity.width - deceleration*dt)
@@ -92,22 +112,64 @@ class OverlayManager {
             }
         }
 
-        // update position
-        player.frame.origin = .init(
-            x: player.frame.origin.x + player.velocity.width*dt,
-            y: player.frame.origin.y + player.velocity.height*dt
+        // get new position
+        let oldFrame = player.frame
+        let newFrame = NSRect(
+            origin: .init(
+                x: oldFrame.origin.x + player.velocity.width*dt,
+                y: oldFrame.origin.y + player.velocity.height*dt
+            ),
+            size: oldFrame.size
         )
 
-        timeSinceLastAccessibilityUpdate += dt
-        if timeSinceLastAccessibilityUpdate > 0.1 {
-            timeSinceLastAccessibilityUpdate = 0
-            Task {
-                print("Checking accessibility")
-                await showRects(intersecting: NSScreen.screenToAccessibility(rect: player.frame))
+        // if the player is moving up, there are no checks to do. Update frame and exit.
+        guard player.velocity.height <= 0 else {
+            player.frame = newFrame
+            return
+        }
+
+        // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
+        let smearRect = NSRect(
+            minX: min(newFrame.minX, oldFrame.minX),
+            minY: newFrame.minY,
+            maxX: max(newFrame.maxX, oldFrame.maxX),
+            maxY: oldFrame.minY
+        )
+        var highestIntersectingYLevel: CGFloat?
+        if smearRect.minY < 0 {
+            highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
+        }
+        for obstacle in elements {
+            let topHitbox = NSRect(
+                origin: .init(x: obstacle.frame.minX, y: obstacle.frame.maxY),
+                size: .init(width: obstacle.frame.width, height: 0)
+            )
+            let bottomHitbox = NSRect(
+                origin: .init(x: obstacle.frame.minX, y: obstacle.frame.minY),
+                size: .init(width: obstacle.frame.width, height: 0)
+            )
+            if smearRect.intersects(topHitbox) {
+                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, obstacle.frame.maxY)
+            } else if smearRect.intersects(bottomHitbox) {
+                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, obstacle.frame.minY)
             }
         }
-        // update UI anyway
-        updateRects()
+        guard let highestIntersectingYLevel else {
+            // did not intersect with anything, not grounded
+            player.isGrounded = false
+            player.frame = newFrame
+            return
+        }
+
+        // player did intersect something, move them to that y-level and mark as grounded
+        print("GROUNDED: \(highestIntersectingYLevel)")
+        let adjustedFrame = NSRect(
+            origin: .init(x: newFrame.minX, y: highestIntersectingYLevel),
+            size: newFrame.size
+        )
+        player.isGrounded = true
+        player.velocity.height = 0
+        player.frame = adjustedFrame
     }
 
     /// Displays rectangles derived from elements intersecting a given target
@@ -153,14 +215,14 @@ class OverlayManager {
                 let appName = try app.appElement.getAttribute(.title) as? String
                 guard appName != "DeskFigure" else { continue } // ignore our own window
                 let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
-                print("App \(appName ?? "UNKNOWN")")
+//                print("App \(appName ?? "UNKNOWN")")
                 if isHidden == true {
-                    print("    Skipping, hidden")
+//                    print("    Skipping, hidden")
                     continue
                 }
                 for window in app.windows {
                     guard let windowFrame = window.frame else {
-                        print("    Window has no frame")
+//                        print("    Window has no frame")
                         continue
                     }
                     accessibilityWindows.append((WindowID(appPID: app.appPID, bounds: NSScreen.screenToAccessibility(rect: windowFrame)), window, appName))
@@ -192,8 +254,8 @@ class OverlayManager {
             return results
         }
 
-        print("------<STA>------")
-        for (_, window, appName) in accessibilityWindows {
+//        print("------<STA>------")
+        for (_, window, _) in accessibilityWindows {
             do {
 //                guard let title = try window.element.getAttribute(.title) as? String else { continue }
                 guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
@@ -211,12 +273,12 @@ class OverlayManager {
                 elementRects.append(contentsOf: elementsInWindow)
                 windowRects.append(windowFrame)
 
-                print("Window from \(appName ?? "UNKNOWN") at \(windowFrame) has \(elementsInWindow.count) fragments")
+//                print("Window from \(appName ?? "UNKNOWN") at \(windowFrame) has \(elementsInWindow.count) fragments")
             } catch {
                 print("Errors getting window: \(error)")
             }
         }
-        print("------<END>------")
+//        print("------<END>------")
 
         // convert back to screen coordinates
 //        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
@@ -236,7 +298,7 @@ class OverlayManager {
             }
 
             if player.frame.intersects(window.frame) {
-                renderedRects.append(RenderRect(rect: player.frame, color: .red))
+                renderedRects.append(RenderRect(rect: player.frame, color: player.isGrounded ? .blue : .red))
             }
 
             // render them
