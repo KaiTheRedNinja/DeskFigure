@@ -82,13 +82,18 @@ extension OverlayManager {
 
         // get new position
         let oldFrame = player.frame
-        let newFrame = NSRect(
+        var newFrame = NSRect(
             origin: .init(
                 x: oldFrame.origin.x + player.velocity.width*dt,
                 y: oldFrame.origin.y + player.velocity.height*dt
             ),
             size: oldFrame.size
         )
+        // ensure it does not collide horizontally
+        if let horizontalCollidedNewRect = checkHorizontalObstacles(newFrame: newFrame, oldFrame: oldFrame) {
+            player.velocity.width = 0
+            newFrame = horizontalCollidedNewRect
+        }
 
         // if falling (or instructed to faze), update for a falling player
         // note that the user cannot fall while climbing
@@ -111,6 +116,40 @@ extension OverlayManager {
             }
         }
         return foundPole
+    }
+
+    /// Checks if an obstacle in the horizontal direction would collide with the player
+    func checkHorizontalObstacles(newFrame: NSRect, oldFrame: NSRect) -> NSRect? {
+        guard newFrame.size == oldFrame.size, newFrame.minX != oldFrame.minX else { return nil }
+
+        // player is moving sideways. Check the "smear frame", which is the area covered by the side of the player in the direction of motion.
+        let isMovingLeft = newFrame.minX < oldFrame.minX
+        let minY = min(newFrame.minY, oldFrame.minY) + 2
+        let maxY = max(newFrame.maxY, oldFrame.maxY) - 2
+        let smearRect = if isMovingLeft {
+            NSRect(minX: newFrame.minX, minY: minY, maxX: oldFrame.maxX, maxY: maxY)
+        } else {
+            NSRect(minX: oldFrame.minX, minY: minY, maxX: newFrame.maxX, maxY: maxY)
+        }
+
+        // ensure that the player did not cross any boundaries. If it did, move the player to the side of it.
+        var leftMostX: CGFloat = .infinity
+        var rightMostX: CGFloat = -.infinity
+        for obstacle in self.obstacles where obstacle.solidSides && obstacle.frame.intersects(smearRect) {
+            let wallXLevels = [obstacle.frame.minX, obstacle.frame.maxX]
+            for wallXLevel in wallXLevels where smearRect.minX < wallXLevel && wallXLevel < smearRect.maxX {
+                leftMostX = min(leftMostX, wallXLevel)
+                rightMostX = max(rightMostX, wallXLevel)
+            }
+        }
+        if isMovingLeft, rightMostX != -.infinity {
+            // moving left but left siade blocked, move the frame to the right
+            return NSRect(origin: .init(x: rightMostX, y: newFrame.minY), size: newFrame.size)
+        } else if leftMostX != .infinity {
+            // moving right but right side blocked, move the frame to the left
+            return NSRect(origin: .init(x: leftMostX - newFrame.width, y: newFrame.minY), size: newFrame.size)
+        }
+        return nil // no collision
     }
 
     func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {

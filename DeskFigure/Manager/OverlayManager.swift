@@ -116,11 +116,11 @@ class OverlayManager {
         }
 
         // add the rects in each window to an array of rects
-        var elementRects: [RenderedElementNode] = []
+        var elementRects: [ElementObstacle] = []
         var windowRects: [NSRect] = []
 
-        func allRects(node: ElementNode) -> [RenderedElementNode] {
-            var results: [RenderedElementNode] = []
+        func allRects(node: ElementNode) -> [ElementObstacle] {
+            var results: [ElementObstacle] = []
             if let frame = node.frame { results.append(.init(frame: frame, element: node.element)) }
             for child in node.children {
                 guard let childFrame = child.frame,
@@ -158,10 +158,10 @@ class OverlayManager {
 //        print("------<END>------")
 
         // convert back to screen coordinates
-//        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
-        let finalElements = elementRects.map { RenderedElementNode(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
+        let screenObstacles = NSScreen.screens.map { ScreenObstacle(frame: $0.frame) }
+        let finalElements = elementRects.map { ElementObstacle(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
         Task { @MainActor in
-            self.obstacles = finalElements
+            self.obstacles = finalElements + screenObstacles
             updateRects()
         }
     }
@@ -171,7 +171,7 @@ class OverlayManager {
         for window in windows {
             // determine which rects to show
             var renderedRects: [RenderRect] = obstacles.filter { $0.frame.intersects(window.frame) }.map {
-                RenderRect(rect: $0.frame, color: .green.withAlphaComponent(0.2))
+                RenderRect(rect: $0.frame, color: $0.renderColor.withAlphaComponent(0.2))
             }
 
             if player.frame.intersects(window.frame) {

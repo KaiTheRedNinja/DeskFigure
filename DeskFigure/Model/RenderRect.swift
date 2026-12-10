@@ -18,19 +18,28 @@ protocol Obstacle {
     var frame: NSRect { get }
     /// Whether or not the sides of this obstacle are solid
     var solidSides: Bool { get }
+    /// The colour to render this obstacle as
+    var renderColor: NSColor { get }
 }
 
-struct RenderedElementNode: Obstacle {
+struct ScreenObstacle: Obstacle {
+    var frame: NSRect
+    var solidSides: Bool { true }
+    var renderColor: NSColor { .cyan }
+}
+
+struct ElementObstacle: Obstacle {
     var frame: NSRect
     var element: Element
 
     var solidSides: Bool { false }
+    var renderColor: NSColor { .green }
 
     /// Returns the result of subtracting a tool from another
     ///
     /// - tool: The NSRect to remove
     /// - ignoreIfToolEnclosed: If this is set to true, it returns `self` if `tool` is contained by `self`
-    func subtracting(tool: NSRect, ignoreIfToolEnclosed: Bool = false) -> [RenderedElementNode] {
+    func subtracting(tool: NSRect, ignoreIfToolEnclosed: Bool = false) -> [ElementObstacle] {
         if ignoreIfToolEnclosed, frame.contains(tool) { return [self] } // if tool is completely occluded and we are meant to ignore it
         if tool.contains(frame) { return [] }        // if self is completely occluded, no part is left
         if !tool.intersects(frame) { return [self] } // if self does not intersect the tool at all, all of it is preserved
@@ -72,7 +81,7 @@ struct RenderedElementNode: Obstacle {
     }
 
     /// Crops a rect using a tool. Returns `nil` if the resulting crop results in a null rectangle.
-    func masking(using tool: NSRect) -> RenderedElementNode? {
+    func masking(using tool: NSRect) -> ElementObstacle? {
         let intersection = frame.intersection(tool)
         if intersection == NSRect.null {
             return nil
