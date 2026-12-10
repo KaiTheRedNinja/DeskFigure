@@ -15,7 +15,7 @@ import Input
 @MainActor
 class OverlayManager {
     var access: Access?
-    @ObservationIgnored var elements: [RenderedElementNode] = []
+    @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
     @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
     @ObservationIgnored var windows: [OverlayWindow] = []
@@ -24,7 +24,7 @@ class OverlayManager {
     init() {
         self.access = nil
         self.windows = []
-        self.elements = []
+        self.obstacles = []
         self.pressedKeys = []
         self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero)
     }
@@ -161,7 +161,7 @@ class OverlayManager {
 //        elementRects.append(contentsOf: NSScreen.screens.map { $0.frame })
         let finalElements = elementRects.map { RenderedElementNode(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
         Task { @MainActor in
-            self.elements = finalElements
+            self.obstacles = finalElements
             updateRects()
         }
     }
@@ -170,7 +170,7 @@ class OverlayManager {
     func updateRects() {
         for window in windows {
             // determine which rects to show
-            var renderedRects: [RenderRect] = elements.filter { $0.frame.intersects(window.frame) }.map {
+            var renderedRects: [RenderRect] = obstacles.filter { $0.frame.intersects(window.frame) }.map {
                 RenderRect(rect: $0.frame, color: .green.withAlphaComponent(0.2))
             }
 

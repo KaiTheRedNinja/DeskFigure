@@ -103,7 +103,7 @@ extension OverlayManager {
         // user must currently be inside the left or right half of a rectangle
         // and that rectangle must be at least as tall as the player
         var foundPole = false
-        for obstacle in elements where obstacle.frame.intersects(oldFrame) && obstacle.frame.height > oldFrame.height {
+        for obstacle in obstacles where obstacle.frame.intersects(oldFrame) && obstacle.frame.height > oldFrame.height {
             let wallXLevels = [obstacle.frame.minX, obstacle.frame.maxX]
             if wallXLevels.contains(where: { oldFrame.minX <= $0 && $0 <= oldFrame.maxX }) {
                 foundPole = true
@@ -126,7 +126,7 @@ extension OverlayManager {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
         if !fazeThroughGround {
-            for obstacle in elements where obstacle.frame.intersects(smearRect) {
+            for obstacle in obstacles where obstacle.frame.intersects(smearRect) {
                 // the obstacle intersects! Determine if the floor is squeezed between the two layers
                 let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
                 for floorYLevel in floorYLevels where smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY {

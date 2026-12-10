@@ -13,9 +13,18 @@ struct RenderRect {
     var color: NSColor
 }
 
-struct RenderedElementNode {
+protocol Obstacle {
+    /// The frame for the obstacle
+    var frame: NSRect { get }
+    /// Whether or not the sides of this obstacle are solid
+    var solidSides: Bool { get }
+}
+
+struct RenderedElementNode: Obstacle {
     var frame: NSRect
     var element: Element
+
+    var solidSides: Bool { false }
 
     /// Returns the result of subtracting a tool from another
     ///
