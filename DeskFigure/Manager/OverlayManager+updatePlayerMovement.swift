@@ -8,6 +8,15 @@
 import SwiftUI
 import Input
 
+let horizontalAcceleration: CGFloat = 5000
+let jumpVelocity: CGFloat = 750
+let climbVelocity: CGFloat = 300
+let maxHorizontalVelocity: CGFloat = 750
+let deceleration: CGFloat = 8000
+let gravityUp: CGFloat = 2800
+let gravityDown: CGFloat = gravityUp * 1.5
+let snapTolerance: CGFloat = 10
+
 extension OverlayManager {
     /// Updates player movement
     func updatePlayerMovement(dt: TimeInterval) {
@@ -24,14 +33,6 @@ extension OverlayManager {
             }
         }
 
-        let horizontalAcceleration: CGFloat = 5000
-        let jumpVelocity: CGFloat = 750
-        let maxHorizontalVelocity: CGFloat = 750
-        let deceleration: CGFloat = 8000
-        let gravityUp: CGFloat = 2800
-        let gravityDown: CGFloat = gravityUp * 1.5
-        let snapTolerance: CGFloat = 10
-
         // 1. Apply player input
         // 2. Apply jump impulse and gravity
         // 3. Apply drag
@@ -47,6 +48,7 @@ extension OverlayManager {
             player.isGrounded = false
         }
         let fazeThroughGround = pressedKeys.contains(.keyboardS)
+        let climbing = pressedKeys.contains(.keyboardW)
         player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width, max: maxHorizontalVelocity),
             height: player.velocity.height
@@ -79,13 +81,47 @@ extension OverlayManager {
             size: oldFrame.size
         )
 
-        // if the player is not moving down, there are no checks to do. Update frame and exit.
-        // the only exception is if its grounded, but the user wants to faze through the ground
-        guard (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) else {
-            player.frame = newFrame
-            return
+        // if climbing, update for a climbing player
+        if climbing {
+            let climbingFrame = NSRect(
+                origin: .init(
+                    x: oldFrame.origin.x + player.velocity.width*dt,
+                    y: oldFrame.origin.y + climbVelocity*dt
+                ),
+                size: oldFrame.size
+            )
+            // user must currently be inside the left or right half of a rectangle
+            var foundPole = false
+            for obstacle in elements where obstacle.frame.intersects(climbingFrame) {
+                let wallXLevels = [obstacle.frame.minX, obstacle.frame.maxX]
+                if wallXLevels.contains(where: { climbingFrame.minX <= $0 && $0 <= climbingFrame.maxX }) {
+                    foundPole = true
+                    break
+                }
+            }
+            if foundPole {
+                // found a pole, update position!
+                player.frame = climbingFrame
+                player.velocity.height = climbVelocity
+                player.isClimbing = true
+                return
+            } else {
+                // no longer climbing
+                player.isClimbing = false
+                // we exit so that we can check if we will fall through the ground
+            }
+        } else {
+            player.isClimbing = false
         }
 
+        // if falling (or instructed to faze), update for a falling player
+        if (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
+            updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
+            return
+        }
+    }
+
+    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
         // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
         let smearRect = NSRect(
             minX: min(newFrame.minX, oldFrame.minX),

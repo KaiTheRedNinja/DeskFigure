@@ -11,6 +11,7 @@ struct Player: Hashable {
     var frame: NSRect
     var velocity: NSSize
     var isGrounded: Bool = true
+    var isClimbing: Bool = false
 
     var searchRegion: NSRect {
         let lhsSearch = frame.width * (velocity.width < 0 ? 5 : 1)
