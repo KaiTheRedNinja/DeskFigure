@@ -40,29 +40,38 @@ extension OverlayManager {
         // 5. Determine if, between the new position and the ground, there is a ground tile.
         // 6. If there is, set velocity to 0 and move the player to where the ground tile was.
 
+        var isClimbing: Bool = false
+        defer { player.isClimbing = isClimbing }
+
         // Player input and jump impulse
         if pressedKeys.contains(.keyboardA) { player.velocity.width -= horizontalAcceleration*dt }
         if pressedKeys.contains(.keyboardD) { player.velocity.width += horizontalAcceleration*dt }
-        if pressedKeys.contains(.keyboardSpace), player.isGrounded {
-            player.velocity.height = jumpVelocity
-            player.isGrounded = false
+        if pressedKeys.contains(.keyboardW) {
+            if isInClimbablePosition(oldFrame: player.frame) {
+                player.velocity.height = climbVelocity
+                isClimbing = true
+            } else if player.isGrounded {
+                player.velocity.height = jumpVelocity
+                player.isGrounded = false
+            }
         }
         let fazeThroughGround = pressedKeys.contains(.keyboardS)
-        let climbing = pressedKeys.contains(.keyboardW)
         player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width, max: maxHorizontalVelocity),
             height: player.velocity.height
         )
 
-        // gravity
-        if player.velocity.height > 0 {
-            player.velocity.height -= gravityUp*dt
-        } else {
-            player.velocity.height -= gravityDown*dt
+        // gravity does not apply during a climb
+        if !isClimbing {
+            if player.velocity.height > 0 {
+                player.velocity.height -= gravityUp*dt
+            } else {
+                player.velocity.height -= gravityDown*dt
+            }
         }
 
-        // drag
-        if (pressedKeys.isEmpty && player.isGrounded) || climbing {
+        // drag only applies when grounded or climbing and not controlling the player's horizontal motion
+        if pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty, player.isGrounded || isClimbing {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(0, player.velocity.width - deceleration*dt)
@@ -81,45 +90,27 @@ extension OverlayManager {
             size: oldFrame.size
         )
 
-        // if climbing, update for a climbing player
-        if climbing {
-            let climbingFrame = NSRect(
-                origin: .init(
-                    x: oldFrame.origin.x + player.velocity.width*dt,
-                    y: oldFrame.origin.y + climbVelocity*dt
-                ),
-                size: oldFrame.size
-            )
-            // user must currently be inside the left or right half of a rectangle
-            var foundPole = false
-            for obstacle in elements where obstacle.frame.intersects(climbingFrame) {
-                let wallXLevels = [obstacle.frame.minX, obstacle.frame.maxX]
-                if wallXLevels.contains(where: { climbingFrame.minX <= $0 && $0 <= climbingFrame.maxX }) {
-                    foundPole = true
-                    break
-                }
-            }
-            if foundPole {
-                // found a pole, update position!
-                player.frame = climbingFrame
-                player.velocity.height = climbVelocity
-                player.isClimbing = true
-                return
-            } else {
-                // no longer climbing
-                player.isClimbing = false
-                // we exit so that we can check if we will fall through the ground
-            }
-        } else {
-            player.isClimbing = false
-        }
-
         // if falling (or instructed to faze), update for a falling player
-        if (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
+        // note that the user cannot fall while climbing
+        if !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
             updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
         } else {
             player.frame = newFrame
         }
+    }
+
+    func isInClimbablePosition(oldFrame: NSRect) -> Bool {
+        // user must currently be inside the left or right half of a rectangle
+        // and that rectangle must be at least as tall as the player
+        var foundPole = false
+        for obstacle in elements where obstacle.frame.intersects(oldFrame) && obstacle.frame.height > oldFrame.height {
+            let wallXLevels = [obstacle.frame.minX, obstacle.frame.maxX]
+            if wallXLevels.contains(where: { oldFrame.minX <= $0 && $0 <= oldFrame.maxX }) {
+                foundPole = true
+                break
+            }
+        }
+        return foundPole
     }
 
     func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
