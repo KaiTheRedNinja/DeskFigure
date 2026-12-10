@@ -32,6 +32,10 @@ extension NSRect {
         self.init(x: minX, y: minY, width: maxX-minX, height: maxY-minY)
     }
 
+    init(center: CGPoint, xNeg: CGFloat, xPos: CGFloat, yNeg: CGFloat, yPos: CGFloat) {
+        self.init(x: center.x - xNeg, y: center.y - yNeg, width: xNeg + xPos, height: yNeg + yPos)
+    }
+
     /// Returns the result of subtracting a tool from another
     ///
     /// - tool: The NSRect to remove

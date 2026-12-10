@@ -62,19 +62,17 @@ class OverlayManager {
         if timeSinceLastAccessibilityUpdate > 0.1 {
             timeSinceLastAccessibilityUpdate = 0
             Task {
-                await showRects(intersecting: NSScreen.screenToAccessibility(rect: .init(
-                    center: player.frame.center,
-                    size: .init(width: player.frame.width*3, height: player.frame.height*5)
-                )))
+                await showRects(intersecting: NSScreen.screenToAccessibility(rect: player.searchRegion))
             }
         }
 
         let horizontalAcceleration: CGFloat = 5000
-        let jumpVelocity: CGFloat = 1200
+        let jumpVelocity: CGFloat = 750
         let maxHorizontalVelocity: CGFloat = 750
         let deceleration: CGFloat = 8000
         let gravityUp: CGFloat = 2800
         let gravityDown: CGFloat = gravityUp * 1.5
+        let snapTolerance: CGFloat = 10
 
         // 1. Apply player input
         // 2. Apply jump impulse and gravity
@@ -90,6 +88,7 @@ class OverlayManager {
             player.velocity.height = jumpVelocity
             player.isGrounded = false
         }
+        let fazeThroughGround = pressedKeys.contains(.keyboardS)
         player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width, max: maxHorizontalVelocity),
             height: player.velocity.height
@@ -122,8 +121,9 @@ class OverlayManager {
             size: oldFrame.size
         )
 
-        // if the player is moving up, there are no checks to do. Update frame and exit.
-        guard player.velocity.height <= 0 else {
+        // if the player is not moving down, there are no checks to do. Update frame and exit.
+        // the only exception is if its grounded, but the user wants to faze through the ground
+        guard (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) else {
             player.frame = newFrame
             return
         }
@@ -133,17 +133,19 @@ class OverlayManager {
             minX: min(newFrame.minX, oldFrame.minX),
             minY: newFrame.minY,
             maxX: max(newFrame.maxX, oldFrame.maxX),
-            maxY: oldFrame.minY + 6 // small upwards snap tolerance, accounts for moving windows
+            maxY: oldFrame.minY + (player.isGrounded ? snapTolerance : 0)
         )
         var highestIntersectingYLevel: CGFloat?
         if smearRect.minY < 0 {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
-        for obstacle in elements where obstacle.frame.intersects(smearRect) {
-            // the obstacle intersects! Determine if the floor is squeezed between the two layers
-            let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
-            for floorYLevel in floorYLevels where smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY {
-                highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, floorYLevel)
+        if !fazeThroughGround {
+            for obstacle in elements where obstacle.frame.intersects(smearRect) {
+                // the obstacle intersects! Determine if the floor is squeezed between the two layers
+                let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
+                for floorYLevel in floorYLevels where smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY {
+                    highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, floorYLevel)
+                }
             }
         }
         guard let highestIntersectingYLevel else {
@@ -154,7 +156,6 @@ class OverlayManager {
         }
 
         // player did intersect something, move them to that y-level and mark as grounded
-        print("GROUNDED: \(highestIntersectingYLevel)")
         let adjustedFrame = NSRect(
             origin: .init(x: newFrame.minX, y: highestIntersectingYLevel),
             size: newFrame.size
@@ -285,12 +286,13 @@ class OverlayManager {
     func updateRects() {
         for window in windows {
             // determine which rects to show
-            var renderedRects = elements.filter { $0.frame.intersects(window.frame) }.map {
-                RenderRect(rect: $0.frame, color: .green)
+            var renderedRects: [RenderRect] = elements.filter { $0.frame.intersects(window.frame) }.map {
+                RenderRect(rect: $0.frame, color: .green.withAlphaComponent(0.2))
             }
 
             if player.frame.intersects(window.frame) {
                 renderedRects.append(RenderRect(rect: player.frame, color: player.isGrounded ? .blue : .red))
+                renderedRects.append(RenderRect(rect: player.searchRegion, color: .purple))
             }
 
             // render them
