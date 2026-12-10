@@ -117,7 +117,8 @@ extension OverlayManager {
         // if falling (or instructed to faze), update for a falling player
         if (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
             updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
-            return
+        } else {
+            player.frame = newFrame
         }
     }
 
