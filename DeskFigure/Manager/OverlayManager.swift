@@ -16,7 +16,11 @@ import Input
 @MainActor
 class OverlayManager {
     var access: Access?
-    var showHitboxes: Bool = true
+    var showHitboxes: Bool {
+        didSet {
+            UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes")
+        }
+    }
 
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
@@ -43,6 +47,8 @@ class OverlayManager {
         self.obstacles = []
         self.pressedKeys = []
         self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)
+
+        self.showHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
     }
 
     func setup() {

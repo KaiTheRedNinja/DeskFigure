@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Player: Hashable, Renderable {
+struct Player: Hashable, @MainActor Renderable {
     var frame: NSRect
     var velocity: NSSize
     var isGrounded: Bool = true
@@ -27,12 +27,15 @@ struct Player: Hashable, Renderable {
 }
 
 extension Player {
+    @MainActor
     func drawInParent() {
-        // bounds
-        NSColor.blue.setStroke()
-        let rectangle = NSBezierPath(rect: frame)
-        rectangle.lineWidth = 1
-        rectangle.stroke()
+        if OverlayManager.shared.showHitboxes {
+            // bounds
+            NSColor.blue.setStroke()
+            let rectangle = NSBezierPath(rect: frame)
+            rectangle.lineWidth = 1
+            rectangle.stroke()
+        }
 
         // body, arms, and legs
         NSColor.red.setStroke()

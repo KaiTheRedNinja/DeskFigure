@@ -16,7 +16,10 @@ struct ContentView: View {
     }
 
     var accessGrantedScreen: some View {
-        Text("Access granted!")
+        VStack {
+            Text("Access granted!")
+            Toggle("Show Hitboxes", isOn: $overlayManager.showHitboxes)
+        }
     }
 
     func checkScreenPositions() {
