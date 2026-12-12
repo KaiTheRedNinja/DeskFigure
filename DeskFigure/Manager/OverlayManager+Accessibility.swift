@@ -18,17 +18,16 @@ extension OverlayManager {
         timeSinceLastFullAccessibilityUpdate += dt
         if timeSinceLastFullAccessibilityUpdate > 10 { // do a full-screen update every 10s
             timeSinceLastFullAccessibilityUpdate = 0
-
             Task {
                 print("Started full screen update")
-                for obstacle in obstacles {
-                    guard let screenObstacle = obstacle as? ScreenObstacle,
-                          player.frame.intersects(screenObstacle.frame)
-                    else { continue }
-
+                var intersectingScreens = NSScreen.screens.filter { player.frame.intersects($0.frame) }
+                if intersectingScreens.isEmpty, let main = NSScreen.main {
+                    intersectingScreens = [main]
+                }
+                for screen in intersectingScreens {
                     // if the player is currently inside that screen, do a full screen update
                     print("Full screen update!")
-                    await getAccessibilityObstacles(intersecting: NSScreen.screenToAccessibility(rect: screenObstacle.frame))
+                    await getAccessibilityObstacles(intersecting: NSScreen.screenToAccessibility(rect: screen.frame))
                 }
                 print("Done with full screen update")
             }
