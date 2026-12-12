@@ -8,24 +8,65 @@
 import AppKit
 import Element
 
-struct RenderRect {
-    var rect: NSRect
-    var color: NSColor
+protocol Renderable {
+    /// The frame of the item in the parent's coordinate system.
+    var frame: NSRect { get set }
+
+    /// Draws the given view in the parent's coordinate system.
+    func drawInParent()
 }
 
-protocol Obstacle {
+extension Renderable {
+    func offsettingPosition(by offset: CGSize) -> Self {
+        var copy = self
+        copy.frame = .init(
+            x: self.frame.minX + offset.width,
+            y: self.frame.minY + offset.height,
+            width: self.frame.width,
+            height: self.frame.height
+        )
+        return copy
+    }
+}
+
+protocol RectangleRenderable: Renderable {
+    /// The colour to render this obstacle as
+    var renderColor: NSColor { get }
+}
+
+struct ArbitraryRect: RectangleRenderable {
+    var frame: NSRect
+    var renderColor: NSColor
+}
+
+protocol Obstacle: RectangleRenderable {
     /// The frame for the obstacle
-    var frame: NSRect { get }
+    var frame: NSRect { get set }
     /// Whether or not the sides of this obstacle are solid
     var solidSides: Bool { get }
     /// The colour to render this obstacle as
     var renderColor: NSColor { get }
 }
 
+extension RectangleRenderable {
+    func drawInParent() {
+        renderColor.setStroke()
+        let rectangle = NSBezierPath(rect: frame)
+        rectangle.lineWidth = 1
+        rectangle.stroke()
+
+        let text = NSString(string: "\(frame)")
+        let textFontAttributes = [
+            NSAttributedString.Key.foregroundColor: renderColor
+        ]
+        text.draw(at: frame.origin, withAttributes: textFontAttributes)
+    }
+}
+
 struct ScreenObstacle: Obstacle {
     var frame: NSRect
     var solidSides: Bool { true }
-    var renderColor: NSColor { .cyan }
+    var renderColor: NSColor { .cyan.withAlphaComponent(0.2) }
 }
 
 struct ElementObstacle: Obstacle {
@@ -33,7 +74,7 @@ struct ElementObstacle: Obstacle {
     var element: Element
 
     var solidSides: Bool { false }
-    var renderColor: NSColor { .green }
+    var renderColor: NSColor { .green.withAlphaComponent(0.2) }
 
     /// Returns the result of subtracting a tool from another
     ///

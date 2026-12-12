@@ -15,7 +15,7 @@ import Input
 @MainActor
 class OverlayManager {
     var access: Access?
-    var showHitboxes: Bool = false
+    var showHitboxes: Bool = true
 
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
@@ -178,35 +178,26 @@ class OverlayManager {
     func updateRects() {
         for window in windows {
             // determine which rects to show
-            var renderedRects: [RenderRect] = []
+            var renderedRects: [any Renderable] = []
             if showHitboxes {
-                renderedRects += obstacles.filter { $0.frame.intersects(window.frame) }.map {
-                    RenderRect(rect: $0.frame, color: $0.renderColor.withAlphaComponent(0.2))
-                }
+                renderedRects += obstacles
             }
 
             if player.frame.intersects(window.frame) {
-                renderedRects.append(RenderRect(rect: player.frame, color: player.isGrounded ? .blue : .red))
+                renderedRects.append(ArbitraryRect(frame: player.frame, renderColor: player.isGrounded ? .blue : .red))
                 if showHitboxes {
-                    renderedRects.append(RenderRect(rect: player.searchRegion, color: .purple))
+                    renderedRects.append(ArbitraryRect(frame: player.searchRegion, renderColor: .purple))
                 }
             }
 
             // map to the overlay's coordinate space by subtracting the origin
+            let offset = CGSize(width: -window.frame.minX, height: -window.frame.minY)
             renderedRects = renderedRects.map { rect in
-                .init(rect: .init(
-                        origin: .init(
-                            x: rect.rect.minX - window.frame.minX,
-                            y: rect.rect.minY - window.frame.minY
-                        ),
-                        size: rect.rect.size
-                    ),
-                    color: rect.color
-                )
+                rect.offsettingPosition(by: offset)
             }
 
             // render them
-            window.overlayContentView.rects = renderedRects
+            window.overlayContentView.renderables = renderedRects
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
     }
