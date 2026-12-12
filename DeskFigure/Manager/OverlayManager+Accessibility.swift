@@ -151,6 +151,7 @@ extension OverlayManager {
         // convert back to screen coordinates
         let screenObstacles = NSScreen.screens.map { ScreenObstacle(frame: $0.frame) }
         let finalElements = elementRects.map { ElementObstacle(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
+        let targetInScreenSpace = NSScreen.screenToAccessibility(rect: target)
 
         Task { @MainActor in
             // for each obstacle, remove any that are accessibility elements and intersect the target rect
@@ -159,12 +160,18 @@ extension OverlayManager {
                 // (we add back screen obstacles later)
                 guard var elementObstacle = obstacle as? ElementObstacle else { return nil }
 
-                if elementObstacle.frame.intersects(target) {
+                if elementObstacle.frame.intersects(targetInScreenSpace) {
                     return nil // intersects the target rect, its stale
                 } else {
                     elementObstacle.isFresh = false // no longer fresh
                     return elementObstacle          // but still valid
                 }
+            }
+
+            if self.obstacles.count > 1_000 {
+                // for performance reasons, we trim all obstacles if they exceed 1_000.
+                // Something must have gone very wrong for this to happen.
+                self.obstacles = []
             }
 
             self.obstacles += finalElements + screenObstacles

@@ -24,7 +24,7 @@ extension Access {
         var apps: [IntersectingApp] = []
 
         // iterate over each app
-        for appPID in visibleAppPIDs {
+        for appPID in visibleAppPIDs where appPID != -1 {
             // get its accessibility element
             let appElement = await Element(processIdentifier: appPID)
 
