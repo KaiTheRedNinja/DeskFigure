@@ -1,22 +1,38 @@
 import SwiftUI
 
+let settingsId = "settings"
+
 @main struct MyApp: App {
-    @State var overlayManager: OverlayManager = .init()
+    @State var overlayManager: OverlayManager = .shared
+    @Environment(\.openWindow) var openWindow
+
+    @NSApplicationDelegateAdaptor
+    var delegate: AppDelegate
 
     var body: some Scene {
-        Window("Settings", id: "settings") {
+        Window("Settings", id: settingsId) {
             ContentView(overlayManager: overlayManager)
         }
         .defaultLaunchBehavior(.suppressed)
 
         MenuBarExtra("DeskFigure", systemImage: "figure.stand") {
             ContentMenuBar(overlayManager: overlayManager)
+                .onAppear {
+                    overlayManager.openWindow = openWindow
+                }
         }
     }
 }
 
+class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // start up the checking
+        OverlayManager.shared.setup()
+    }
+}
+
 struct ContentMenuBar: View {
-    var overlayManager: OverlayManager = .init()
+    var overlayManager: OverlayManager
     @Environment(\.openWindow) var openWindow
 
     var body: some View {
@@ -33,7 +49,7 @@ struct ContentMenuBar: View {
         Divider()
 
         Button("Open Settings") {
-            openWindow(id: "settings")
+            openWindow(id: settingsId)
         }
 
         Button("Quit DeskFigure") {
