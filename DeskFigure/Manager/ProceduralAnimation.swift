@@ -8,9 +8,11 @@
 import Foundation
 import AppKit
 
-struct Vector2D {
+struct Vector2D: Hashable {
     var x: Double
     var y: Double
+
+    static let zero: Vector2D = .init(x: 0, y: 0)
 
     static func + (lhs: Vector2D, rhs: Vector2D) -> Vector2D {
         Vector2D(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
@@ -45,7 +47,7 @@ enum MotionMode {
     case falling
 }
 
-struct StickmanPose {
+struct StickmanPose: Hashable {
     var headCenter: Vector2D
     var shoulder: Vector2D
     var hip: Vector2D
@@ -57,6 +59,20 @@ struct StickmanPose {
     var leftFoot: Vector2D
     var rightKnee: Vector2D
     var rightFoot: Vector2D
+
+    static let zero: StickmanPose = .init(
+        headCenter: .zero,
+        shoulder: .zero,
+        hip: .zero,
+        leftElbow: .zero,
+        leftHand: .zero,
+        rightElbow: .zero,
+        rightHand: .zero,
+        leftKnee: .zero,
+        leftFoot: .zero,
+        rightKnee: .zero,
+        rightFoot: .zero
+    )
 }
 
 final class ProceduralStickmanAnimator {
@@ -71,8 +87,6 @@ final class ProceduralStickmanAnimator {
     private let lowerArmLength: Double
     private let upperLegLength: Double
     private let lowerLegLength: Double
-
-    var pose: StickmanPose?
 
     init(
         upperArmLength: Double = 14.0,
@@ -111,22 +125,6 @@ final class ProceduralStickmanAnimator {
     }
 
     func update(
-        bounds: RectBounds,
-        velocity: Vector2D,
-        isGrounded: Bool,
-        isClimbing: Bool,
-        deltaTime: Double
-    ) {
-        self.pose = updating(
-            bounds: bounds,
-            velocity: velocity,
-            isGrounded: isGrounded,
-            isClimbing: isClimbing,
-            deltaTime: deltaTime
-        )
-    }
-
-    func updating(
         bounds: RectBounds,
         velocity: Vector2D,
         isGrounded: Bool,

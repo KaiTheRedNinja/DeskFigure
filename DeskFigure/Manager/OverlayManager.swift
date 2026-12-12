@@ -34,7 +34,7 @@ class OverlayManager {
         self.windows = []
         self.obstacles = []
         self.pressedKeys = []
-        self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero)
+        self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)
     }
 
     func teardown() {
@@ -184,7 +184,7 @@ class OverlayManager {
             }
 
             if player.frame.intersects(window.frame) {
-                renderedRects.append(ArbitraryRect(frame: player.frame, renderColor: player.isGrounded ? .blue : .red))
+                renderedRects.append(player)
                 if showHitboxes {
                     renderedRects.append(ArbitraryRect(frame: player.searchRegion, renderColor: .purple))
                 }

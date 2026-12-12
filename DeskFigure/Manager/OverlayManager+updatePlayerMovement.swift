@@ -23,7 +23,7 @@ extension OverlayManager {
         print("Currently pressed buttons: \(pressedKeys)")
 
         defer {
-            playerAnimator.update(
+            player.pose = playerAnimator.update(
                 bounds: player.frame,
                 velocity: .init(x: player.velocity.width, y: player.velocity.height),
                 isGrounded: player.isGrounded,
