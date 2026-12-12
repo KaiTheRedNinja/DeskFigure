@@ -35,9 +35,11 @@ class OverlayManager {
 
     @ObservationIgnored var checkTimer: AnyCancellable?
     @ObservationIgnored var gameTimer: Timer?
-    @ObservationIgnored var openWindow: OpenWindowAction?
+    @ObservationIgnored var keyEventTap: CFMachPort?
     @ObservationIgnored var timeSinceLastAccessibilityUpdate: TimeInterval = 1_000
     @ObservationIgnored var timeSinceLastFullAccessibilityUpdate: TimeInterval = 1_000
+
+    @ObservationIgnored var openWindow: OpenWindowAction?
 
     static let shared: OverlayManager = .init()
 

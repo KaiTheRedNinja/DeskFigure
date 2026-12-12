@@ -55,29 +55,50 @@ internal extension OverlayManager {
     }
 
     func startKeyboardListener() {
-        NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
-            guard let self else { return }
-            if let cgEvent = event.cgEvent,
-               let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
-                if event.type == .keyDown {
-                    pressedKeys.insert(keyCode)
-                } else {
-                    pressedKeys.remove(keyCode)
-                }
+        if let keyEventTap { CGEvent.tapEnable(tap: keyEventTap, enable: false) }
+
+        let eventMask: CGEventMask = (1 << CGEventType.keyDown.rawValue) + (1 << CGEventType.keyUp.rawValue)
+
+        let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .headInsertEventTap,
+            options: .defaultTap,
+            eventsOfInterest: eventMask,
+            callback: {
+                // NOTE: because this is a c callback, we need to use this.
+                // its better than passing via userInfo anyway.
+                OverlayManager.shared.handleKeyDown(proxy: $0, type: $1, cgEvent: $2, userInfo: $3)
+            },
+            userInfo: nil
+        )
+        if let tap {
+            self.keyEventTap = tap
+            let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+            CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+            CGEvent.tapEnable(tap: tap, enable: true)
+            print("Tap activated")
+        } else {
+            print("Could not activate tap")
+        }
+    }
+
+    func handleKeyDown(
+        proxy: CGEventTapProxy,
+        type: CGEventType,
+        cgEvent: CGEvent,
+        userInfo: UnsafeMutableRawPointer?
+    ) -> Unmanaged<CGEvent>? {
+        guard let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
+
+        if let cgEvent = event.cgEvent,
+           let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
+            if event.type == .keyDown {
+                OverlayManager.shared.pressedKeys.insert(keyCode)
+            } else {
+                OverlayManager.shared.pressedKeys.remove(keyCode)
             }
         }
-        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
-            guard let self else { return nil }
-            if let cgEvent = event.cgEvent,
-               let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
-                if event.type == .keyDown {
-                    pressedKeys.insert(keyCode)
-                } else {
-                    pressedKeys.remove(keyCode)
-                }
-            }
-            return nil
-        }
+        return nil
     }
 
     /// Creates one overlay per screen. We need one per screen because a window can only be in one screen at a time.
@@ -100,4 +121,3 @@ internal extension OverlayManager {
         windows = []
     }
 }
-
