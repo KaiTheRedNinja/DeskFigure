@@ -9,13 +9,16 @@ import SwiftUI
 
 class OverlayContentView: NSView {
     var renderables: [Renderable] = []
+    var drawBorder: Bool = true
 
     override func draw(_ dirtyRect: NSRect) {
         // draw a border rect
-        NSColor.red.setStroke()
-        let rectangle = NSBezierPath(rect: self.bounds)
-        rectangle.lineWidth = 5
-        rectangle.stroke()
+        if drawBorder {
+            NSColor.red.setStroke()
+            let rectangle = NSBezierPath(rect: self.bounds)
+            rectangle.lineWidth = 5
+            rectangle.stroke()
+        }
 
         let desc = NSString(string: "\(renderables.count) renderables")
         let descFontAttributes = [

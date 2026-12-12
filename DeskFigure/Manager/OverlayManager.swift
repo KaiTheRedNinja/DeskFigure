@@ -83,6 +83,7 @@ class OverlayManager {
 
             // render them
             window.overlayContentView.renderables = renderedRects
+            window.overlayContentView.drawBorder = false
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
     }
