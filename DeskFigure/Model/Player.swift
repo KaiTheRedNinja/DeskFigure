@@ -44,7 +44,7 @@ extension Player {
             ovalIn: .init(center: pose.headCenter, size: .init(width: headRadius*2, height: headRadius*2))
         )
         // from shoulder to hip
-        stickman.line(to: pose.shoulder)
+        stickman.move(to: pose.shoulder)
         stickman.line(to: pose.hip)
         // from hip to left leg
         stickman.line(to: pose.leftKnee)

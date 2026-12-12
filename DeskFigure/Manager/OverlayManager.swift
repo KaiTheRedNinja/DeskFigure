@@ -20,10 +20,10 @@ class OverlayManager {
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
     @ObservationIgnored var playerAnimator: ProceduralStickmanAnimator = .init(
-        upperArmLength: 14.0,
-        lowerArmLength: 14.0,
-        upperLegLength: 18.0,
-        lowerLegLength: 18.0
+        upperArmLength: 8.0,
+        lowerArmLength: 8.0,
+        upperLegLength: 10.0,
+        lowerLegLength: 10.0
     )
     @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
     @ObservationIgnored var windows: [OverlayWindow] = []

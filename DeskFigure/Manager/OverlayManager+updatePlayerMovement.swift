@@ -79,13 +79,13 @@ extension OverlayManager {
             }
         }
 
-        // drag only applies when grounded or climbing and not controlling the player's horizontal motion
-        if pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty, player.isGrounded || isClimbing {
+        // drag only applies when not controlling the player's horizontal motion
+        if pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
-                player.velocity.width = max(0, player.velocity.width - deceleration*dt)
+                player.velocity.width = max(1e-6, player.velocity.width - deceleration*dt)
             } else if player.velocity.width < 0 {
-                player.velocity.width = min(0, player.velocity.width + deceleration*dt)
+                player.velocity.width = min(-1e-6, player.velocity.width + deceleration*dt)
             }
         }
 
