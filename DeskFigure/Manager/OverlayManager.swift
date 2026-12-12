@@ -15,6 +15,7 @@ import Input
 @MainActor
 class OverlayManager {
     var access: Access?
+    var showHitboxes: Bool = false
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
     @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
@@ -170,13 +171,18 @@ class OverlayManager {
     func updateRects() {
         for window in windows {
             // determine which rects to show
-            var renderedRects: [RenderRect] = obstacles.filter { $0.frame.intersects(window.frame) }.map {
-                RenderRect(rect: $0.frame, color: $0.renderColor.withAlphaComponent(0.2))
+            var renderedRects: [RenderRect] = []
+            if showHitboxes {
+                renderedRects += obstacles.filter { $0.frame.intersects(window.frame) }.map {
+                    RenderRect(rect: $0.frame, color: $0.renderColor.withAlphaComponent(0.2))
+                }
             }
 
             if player.frame.intersects(window.frame) {
                 renderedRects.append(RenderRect(rect: player.frame, color: player.isGrounded ? .blue : .red))
-                renderedRects.append(RenderRect(rect: player.searchRegion, color: .purple))
+                if showHitboxes {
+                    renderedRects.append(RenderRect(rect: player.searchRegion, color: .purple))
+                }
             }
 
             // map to the overlay's coordinate space by subtracting the origin
