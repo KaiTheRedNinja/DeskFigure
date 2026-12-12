@@ -33,5 +33,37 @@ extension Player {
         let rectangle = NSBezierPath(rect: frame)
         rectangle.lineWidth = 1
         rectangle.stroke()
+
+        // body, arms, and legs
+        NSColor.red.setStroke()
+
+        // head
+        let headRadius = (pose.headCenter - pose.shoulder).length()
+        let stickman = NSBezierPath(
+            // head
+            ovalIn: .init(center: pose.headCenter, size: .init(width: headRadius*2, height: headRadius*2))
+        )
+        // from shoulder to hip
+        stickman.line(to: pose.shoulder)
+        stickman.line(to: pose.hip)
+        // from hip to left leg
+        stickman.line(to: pose.leftKnee)
+        stickman.line(to: pose.leftFoot)
+        // from hip to right leg
+        stickman.move(to: pose.hip)
+        stickman.line(to: pose.rightKnee)
+        stickman.line(to: pose.rightFoot)
+        // from shoulder to left arm
+        stickman.move(to: pose.shoulder)
+        stickman.line(to: pose.leftElbow)
+        stickman.line(to: pose.leftHand)
+        // from shoulder to right arm
+        stickman.move(to: pose.shoulder)
+        stickman.line(to: pose.rightElbow)
+        stickman.line(to: pose.rightHand)
+
+        // draw
+        stickman.lineWidth = 2
+        stickman.stroke()
     }
 }
