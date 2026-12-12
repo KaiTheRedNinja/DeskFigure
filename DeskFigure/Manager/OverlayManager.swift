@@ -21,6 +21,7 @@ class OverlayManager {
             UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes")
         }
     }
+    var captureInput: Bool = false
 
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
@@ -63,6 +64,7 @@ class OverlayManager {
         startGameTimer()
         startKeyboardListener()
         createOverlays()
+        captureInput = true
     }
 
     /// Shows rectangles on all windows

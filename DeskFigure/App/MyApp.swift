@@ -15,7 +15,7 @@ let settingsId = "settings"
         }
         .defaultLaunchBehavior(.suppressed)
 
-        MenuBarExtra("DeskFigure", systemImage: "figure.stand") {
+        MenuBarExtra("DeskFigure", systemImage: overlayManager.captureInput ? "figure.walk" : "figure.stand") {
             ContentMenuBar(overlayManager: overlayManager)
                 .onAppear {
                     overlayManager.openWindow = openWindow
@@ -36,17 +36,26 @@ struct ContentMenuBar: View {
     @Environment(\.openWindow) var openWindow
 
     var body: some View {
-        Group {
-            if overlayManager.access != nil {
-                Label("Access granted!", systemImage: "checkmark.circle")
-                    .tint(.green)
-            } else {
-                Label("Please grant Accessibility permissions", systemImage: "accessibility")
-                    .tint(.red)
-            }
+        if overlayManager.access != nil {
+            Label("Access granted!", systemImage: "checkmark.circle")
+                .tint(.green)
+        } else {
+            Label("Please grant Accessibility permissions", systemImage: "accessibility")
+                .tint(.red)
         }
 
         Divider()
+
+        if overlayManager.captureInput {
+            Button("Deactivate") {
+                overlayManager.captureInput = false
+            }
+            .keyboardShortcut(.escape, modifiers: [])
+        } else {
+            Button("Activate") {
+                overlayManager.captureInput = true
+            }
+        }
 
         Button("Open Settings") {
             openWindow(id: settingsId)

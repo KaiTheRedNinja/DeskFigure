@@ -88,10 +88,14 @@ internal extension OverlayManager {
         cgEvent: CGEvent,
         userInfo: UnsafeMutableRawPointer?
     ) -> Unmanaged<CGEvent>? {
-        guard let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
+        guard captureInput, let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
 
         if let cgEvent = event.cgEvent,
            let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
+            if keyCode == .keyboardEscape {
+                // esc = exit hijack mode
+                captureInput = false
+            }
             if event.type == .keyDown {
                 OverlayManager.shared.pressedKeys.insert(keyCode)
             } else {
