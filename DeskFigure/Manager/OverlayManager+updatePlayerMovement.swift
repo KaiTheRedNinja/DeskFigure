@@ -20,7 +20,7 @@ let snapTolerance: CGFloat = 10
 extension OverlayManager {
     /// Updates player movement
     func updatePlayerMovement(dt: TimeInterval) {
-        print("Currently pressed buttons: \(pressedKeys)")
+//        print("Currently pressed buttons: \(pressedKeys)")
 
         defer {
             player.pose = playerAnimator.update(
@@ -33,14 +33,7 @@ extension OverlayManager {
             updateRects()
         }
 
-        // update obstacle rects at 10Hz. Any faster and we will start to face issues.
-        timeSinceLastAccessibilityUpdate += dt
-        if timeSinceLastAccessibilityUpdate > 0.1 {
-            timeSinceLastAccessibilityUpdate = 0
-            Task {
-                await showRects(intersecting: NSScreen.screenToAccessibility(rect: player.searchRegion))
-            }
-        }
+        updateAccessibilityObstacles(dt: dt)
 
         // 1. Apply player input
         // 2. Apply jump impulse and gravity

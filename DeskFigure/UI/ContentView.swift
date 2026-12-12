@@ -59,28 +59,6 @@ struct ContentView: View {
             }
     }
 
-    func updateMousePosition() {
-        let now = Date.now
-        guard now.timeIntervalSince(lastUpdate) > 0.1 else { return } // 10 Hz
-        lastUpdate = now
-
-        let mousePoint = NSEvent.mouseLocation
-        // NOTE: accessibility corners are measured from the top-left corner of the main screen, right-down positive
-        //       but the mouse (and the screen) measures from the bottom-left corner of the main screen, right-up positive
-        let mouseHitbox = NSScreen.screenToAccessibility(rect: .init(
-            x: mousePoint.x - 10,
-            y: mousePoint.y - 10,
-            width: 20,
-            height: 20
-        ))
-
-        print("Mouse at ", mouseHitbox.center)
-
-        Task {
-            await overlayManager.showRects(intersecting: mouseHitbox)
-        }
-    }
-
     func checkScreenPositions() {
         let screens = NSScreen.screens
         for (index, screen) in screens.enumerated() {

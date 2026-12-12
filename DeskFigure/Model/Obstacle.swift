@@ -26,9 +26,12 @@ struct ScreenObstacle: Obstacle {
 struct ElementObstacle: Obstacle {
     var frame: NSRect
     var element: Element
+    var isFresh: Bool = true
 
     var solidSides: Bool { false }
-    var renderColor: NSColor { .green.withAlphaComponent(0.2) }
+    var renderColor: NSColor {
+        (isFresh ? NSColor.green : .gray).withAlphaComponent(0.2)
+    }
 
     /// Returns the result of subtracting a tool from another
     ///
