@@ -16,8 +16,15 @@ import Input
 class OverlayManager {
     var access: Access?
     var showHitboxes: Bool = false
+
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
+    @ObservationIgnored var playerAnimator: ProceduralStickmanAnimator = .init(
+        upperArmLength: 14.0,
+        lowerArmLength: 14.0,
+        upperLegLength: 18.0,
+        lowerLegLength: 18.0
+    )
     @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
     @ObservationIgnored var windows: [OverlayWindow] = []
     @ObservationIgnored var timeSinceLastAccessibilityUpdate: TimeInterval = 0

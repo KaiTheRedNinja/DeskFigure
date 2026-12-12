@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import AppKit
 
 struct Vector2D {
     var x: Double
@@ -34,15 +35,7 @@ struct Vector2D {
     }
 }
 
-struct RectBounds {
-    var minX: Double
-    var minY: Double
-    var width: Double
-    var height: Double
-
-    var midX: Double { minX + width * 0.5 }
-    var maxY: Double { minY + height }
-}
+typealias RectBounds = NSRect
 
 enum MotionMode {
     case idle
@@ -78,6 +71,8 @@ final class ProceduralStickmanAnimator {
     private let lowerArmLength: Double
     private let upperLegLength: Double
     private let lowerLegLength: Double
+
+    var pose: StickmanPose?
 
     init(
         upperArmLength: Double = 14.0,
@@ -116,6 +111,22 @@ final class ProceduralStickmanAnimator {
     }
 
     func update(
+        bounds: RectBounds,
+        velocity: Vector2D,
+        isGrounded: Bool,
+        isClimbing: Bool,
+        deltaTime: Double
+    ) {
+        self.pose = updating(
+            bounds: bounds,
+            velocity: velocity,
+            isGrounded: isGrounded,
+            isClimbing: isClimbing,
+            deltaTime: deltaTime
+        )
+    }
+
+    func updating(
         bounds: RectBounds,
         velocity: Vector2D,
         isGrounded: Bool,

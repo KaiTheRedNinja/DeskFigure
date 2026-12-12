@@ -22,7 +22,16 @@ extension OverlayManager {
     func updatePlayerMovement(dt: TimeInterval) {
         print("Currently pressed buttons: \(pressedKeys)")
 
-        defer { updateRects() }
+        defer {
+            playerAnimator.update(
+                bounds: player.frame,
+                velocity: .init(x: player.velocity.width, y: player.velocity.height),
+                isGrounded: player.isGrounded,
+                isClimbing: player.isClimbing,
+                deltaTime: dt
+            )
+            updateRects()
+        }
 
         // update obstacle rects at 10Hz. Any faster and we will start to face issues.
         timeSinceLastAccessibilityUpdate += dt
