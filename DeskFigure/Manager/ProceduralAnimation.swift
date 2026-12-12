@@ -8,36 +8,32 @@
 import Foundation
 import AppKit
 
-struct Vector2D: Hashable {
-    var x: Double
-    var y: Double
-
-    static let zero: Vector2D = .init(x: 0, y: 0)
-
-    static func + (lhs: Vector2D, rhs: Vector2D) -> Vector2D {
-        Vector2D(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
+extension NSPoint {
+    static func + (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
+        NSPoint(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
     }
 
-    static func - (lhs: Vector2D, rhs: Vector2D) -> Vector2D {
-        Vector2D(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
+    static func - (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
+        NSPoint(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
     }
 
-    static func * (lhs: Vector2D, rhs: Double) -> Vector2D {
-        Vector2D(x: lhs.x * rhs, y: lhs.y * rhs)
+    static func * (lhs: NSPoint, rhs: Double) -> NSPoint {
+        NSPoint(x: lhs.x * rhs, y: lhs.y * rhs)
     }
 
     func length() -> Double {
         hypot(x, y)
     }
 
-    func normalized() -> Vector2D {
+    func normalized() -> NSPoint {
         let len = length()
-        guard len > 1e-6 else { return Vector2D(x: 0, y: 0) }
-        return Vector2D(x: x / len, y: y / len)
+        guard len > 1e-6 else { return NSPoint(x: 0, y: 0) }
+        return NSPoint(x: x / len, y: y / len)
     }
 }
 
 typealias RectBounds = NSRect
+typealias Vector2D = NSPoint
 
 enum MotionMode {
     case idle
