@@ -18,7 +18,7 @@ Use the Accessibility API to determine all interactable and decorational UI elem
     - [x] Climbing (hold space while on the left/right edge of a hitbox)
 - [ ] Polish
   - [x] Lazy loading
-  - [ ] Menu bar app instead of window-based app
+  - [x] Menu bar app instead of window-based app
   - [ ] Stickman able to click stuff
   - [ ] Change colour of stickman
 
