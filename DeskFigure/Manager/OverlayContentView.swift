@@ -18,13 +18,13 @@ class OverlayContentView: NSView {
             let rectangle = NSBezierPath(rect: self.bounds)
             rectangle.lineWidth = 5
             rectangle.stroke()
-        }
 
-        let desc = NSString(string: "\(renderables.count) renderables")
-        let descFontAttributes = [
-            NSAttributedString.Key.foregroundColor: NSColor.red
-        ]
-        desc.draw(at: .init(x: 50, y: 50), withAttributes: descFontAttributes)
+            let desc = NSString(string: "\(renderables.count) renderables")
+            let descFontAttributes = [
+                NSAttributedString.Key.foregroundColor: NSColor.red
+            ]
+            desc.draw(at: .init(x: 50, y: 50), withAttributes: descFontAttributes)
+        }
 
         // redraw all rectangles that are inside the view's bounds
         for item in renderables where item.frame.intersects(bounds) {
