@@ -19,7 +19,7 @@ class OverlayContentView: NSView {
             rectangle.lineWidth = 5
             rectangle.stroke()
 
-            let desc = NSString(string: "\(renderables.count) renderables")
+            let desc = NSString(string: "Press esc to deactivate DeskFigure\n\(renderables.count) renderables")
             let descFontAttributes = [
                 NSAttributedString.Key.foregroundColor: NSColor.red
             ]

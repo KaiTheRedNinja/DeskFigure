@@ -23,6 +23,11 @@ class OverlayManager {
     }
     var captureInput: Bool = false
 
+    var showBorder: Bool {
+        // capturing input, but pressing an unrelated key
+        captureInput && !pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD])
+    }
+
     @ObservationIgnored var obstacles: [Obstacle] = []
     @ObservationIgnored var player: Player = .zero
     @ObservationIgnored var playerAnimator: ProceduralStickmanAnimator = .init(
@@ -91,7 +96,7 @@ class OverlayManager {
 
             // render them
             window.overlayContentView.renderables = renderedRects
-            window.overlayContentView.drawBorder = false
+            window.overlayContentView.drawBorder = showHitboxes || showBorder
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
     }
