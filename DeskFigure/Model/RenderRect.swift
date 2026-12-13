@@ -13,6 +13,9 @@ protocol Renderable {
 
     /// Draws the given view in the parent's coordinate system.
     func drawInParent()
+
+    /// Offsets the given view by an offset
+    func offsettingPosition(by offset: CGSize) -> Self
 }
 
 extension Renderable {

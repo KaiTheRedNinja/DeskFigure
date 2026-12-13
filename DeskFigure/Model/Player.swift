@@ -24,6 +24,25 @@ struct Player: Hashable, @MainActor Renderable {
     }
 
     static let zero = Player(frame: .zero, velocity: .zero, pose: .zero)
+
+    func offsettingPosition(by offset: CGSize) -> Player {
+        let offsetVec = NSPoint(x: offset.width, y: offset.height)
+        let newFrame = NSRect(origin: frame.origin + offsetVec, size: frame.size)
+        let newPose = StickmanPose(
+            headCenter: pose.headCenter + offsetVec,
+            shoulder: pose.shoulder + offsetVec,
+            hip: pose.hip + offsetVec,
+            leftElbow: pose.leftElbow + offsetVec,
+            leftHand: pose.leftHand + offsetVec,
+            rightElbow: pose.rightElbow + offsetVec,
+            rightHand: pose.rightHand + offsetVec,
+            leftKnee: pose.leftKnee + offsetVec,
+            leftFoot: pose.leftFoot + offsetVec,
+            rightKnee: pose.rightKnee + offsetVec,
+            rightFoot: pose.rightFoot + offsetVec
+        )
+        return Player(frame: newFrame, velocity: velocity, isGrounded: isGrounded, isClimbing: isClimbing, pose: newPose)
+    }
 }
 
 extension Player {
