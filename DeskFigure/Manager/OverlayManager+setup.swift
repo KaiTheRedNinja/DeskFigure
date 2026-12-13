@@ -10,27 +10,21 @@ import Combine
 import Access
 import Input
 
-internal extension OverlayManager {
-    func startAccessChecking() {
-        checkTimer?.cancel()
-        checkTimer = Timer.publish(every: 1, on: .main, in: .default).sink { [weak self] _ in
-            guard let self else { return }
-            checkAccess()
-        }
-    }
-
+extension OverlayManager {
     func checkAccess(openPrefsIfFailed: Bool = false) {
         guard access == nil else {
-            checkTimer?.cancel()
+            checkTimer?.invalidate()
             checkTimer = nil
             return
         }
         Task {
             print("Checking status...")
-            let access = await Access()
+            let access = await Access(askIfNotGranted: false)
             print("Status: \(access == nil)")
             self.access = access
-            self.onAccessGranted()
+            if access != nil {
+                self.onAccessGranted()
+            }
 
             if openPrefsIfFailed {
                 if access == nil {
@@ -41,6 +35,19 @@ internal extension OverlayManager {
                 }
             }
         }
+    }
+}
+
+internal extension OverlayManager {
+    func startAccessChecking() {
+        checkTimer?.invalidate()
+        checkTimer = Timer.scheduledTimer(timeInterval: 1, target: self, selector: #selector(checkAccessObjc), userInfo: nil, repeats: true)
+
+        print("Check timer started!")
+    }
+
+    @objc func checkAccessObjc() {
+        checkAccess(openPrefsIfFailed: false)
     }
 
     func startGameTimer() {

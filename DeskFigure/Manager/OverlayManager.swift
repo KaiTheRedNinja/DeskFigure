@@ -34,7 +34,7 @@ class OverlayManager {
     @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
     @ObservationIgnored var windows: [OverlayWindow] = []
 
-    @ObservationIgnored var checkTimer: AnyCancellable?
+    @ObservationIgnored var checkTimer: Timer?
     @ObservationIgnored var gameTimer: Timer?
     @ObservationIgnored var keyEventTap: CFMachPort?
     @ObservationIgnored var timeSinceLastAccessibilityUpdate: TimeInterval = 1_000

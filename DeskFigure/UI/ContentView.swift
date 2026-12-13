@@ -30,7 +30,7 @@ struct ContentView: View {
     }
 
     var checkAccessScreen: some View {
-        VStack {
+        VStack(alignment: .leading) {
             Button("Grant Access to DeskFigure") {
                 Task {
                     // trigger macOS to show the accessibility permissions modal
@@ -64,6 +64,18 @@ struct ContentView: View {
                     }
                 }
             }
+
+            Text("""
+1. Press the button ⬆️.
+2. In System Preferences, navigate to 
+    - Privacy and Security -> Accessibility (older macOS versions), or 
+    - Privacy and Security -> Device Control and Data Access (newer macOS versions).
+3. Enable the toggle next to DeskFigure in the list of apps. 
+4. If DeskFigure isn't in the list, add it using the + button on the bottom-left.
+4. Once granted, the stickman will appear in the ↙️ corner of your screen!
+""")
         }
+        .padding(30)
+        .multilineTextAlignment(.leading)
     }
 }

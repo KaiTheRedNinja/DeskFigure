@@ -22,8 +22,8 @@ import Output
     private static let logger = Logger()
 
     /// Initializes the accessibility framework.
-    public init?() async {
-        guard await Element.confirmProcessTrustedStatus() else {
+    public init?(askIfNotGranted: Bool = true) async {
+        guard await Element.confirmProcessTrustedStatus(askIfNotGranted: askIfNotGranted) else {
             return nil
         }
         system = await Element()

@@ -6,28 +6,21 @@ let settingsId = "settings"
     @State var overlayManager: OverlayManager = .shared
     @Environment(\.openWindow) var openWindow
 
-    @NSApplicationDelegateAdaptor
-    var delegate: AppDelegate
-
     var body: some Scene {
         Window("Settings", id: settingsId) {
             ContentView(overlayManager: overlayManager)
         }
         .defaultLaunchBehavior(.suppressed)
 
-        MenuBarExtra("DeskFigure", systemImage: overlayManager.captureInput ? "figure.walk" : "figure.stand") {
+        MenuBarExtra {
             ContentMenuBar(overlayManager: overlayManager)
+        } label: {
+            Image(systemName: overlayManager.captureInput ? "figure.walk" : "figure.stand")
                 .onAppear {
                     overlayManager.openWindow = openWindow
+                    overlayManager.setup()
                 }
         }
-    }
-}
-
-class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        // start up the checking
-        OverlayManager.shared.setup()
     }
 }
 

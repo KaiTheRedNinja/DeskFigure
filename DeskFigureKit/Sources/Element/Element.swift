@@ -342,8 +342,8 @@
 
     /// Checks whether this process is trusted, prompts the user to grant accessibility privileges if it isn't, and waits until they do or the task is cancelled.
     /// - Returns: Whether this process has accessibility privileges.
-    @MainActor public static func confirmProcessTrustedStatus() async -> Bool {
-        if AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) {
+    @MainActor public static func confirmProcessTrustedStatus(askIfNotGranted: Bool = true) async -> Bool {
+        if AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: askIfNotGranted] as CFDictionary) {
             print("Permission already granted")
             return true
         }
