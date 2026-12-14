@@ -102,18 +102,21 @@ class OverlayManager {
 
 struct KeyHolder: Hashable {
     var pressedKeys: Set<InputKeyCode> = []
+    var modifiers: NSEvent.ModifierFlags = []
     var handledKeys: Set<InputKeyCode> = []
 
     init() {}
 
-    mutating func keyDown(_ code: InputKeyCode) {
-        pressedKeys.insert(code)
-        handledKeys.remove(code)
+    mutating func keyDown(_ code: InputKeyCode, modifiers: NSEvent.ModifierFlags) {
+        self.pressedKeys.insert(code)
+        self.handledKeys.remove(code)
+        self.modifiers = modifiers
     }
 
-    mutating func keyUp(_ code: InputKeyCode) {
-        pressedKeys.remove(code)
-        handledKeys.remove(code)
+    mutating func keyUp(_ code: InputKeyCode, modifiers: NSEvent.ModifierFlags) {
+        self.pressedKeys.remove(code)
+        self.handledKeys.remove(code)
+        self.modifiers = modifiers
     }
 
     /// Returns whether a given key is down

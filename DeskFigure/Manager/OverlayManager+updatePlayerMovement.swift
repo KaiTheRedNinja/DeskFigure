@@ -21,7 +21,7 @@ let snapTolerance: CGFloat = 10
 extension OverlayManager {
     /// Updates player movement
     func updatePlayerMovement(dt: TimeInterval) {
-//        print("Currently pressed buttons: \(pressedKeys)")
+        //        print("Currently pressed buttons: \(pressedKeys)")
 
         defer {
             player.pose = playerAnimator.update(
@@ -103,27 +103,49 @@ extension OverlayManager {
         // if falling (or instructed to faze), update for a falling player
         // note that the user cannot fall while climbing
         if !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
-            let ground = updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
-            guard openUnderneath, let groundElement = ground as? ElementObstacle else { return } // our work here is done
-
-            // perform the primary action for this ui element
-            Task { @ElementActor in
-                do {
-                    let actions = try groundElement.element.listActions()
-                    print("Available actions: \(actions)")
-                    // perform the first action
-                    guard !actions.isEmpty else {
-                        print("Element has no actions to perform")
-                        return
-                    }
-                    let action = actions[0]
-                    try groundElement.element.performAction(action)
-                } catch {
-                    print("Error performing action: \(error)")
-                }
-            }
+            updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
         } else {
             player.frame = newFrame
+        }
+
+        // if opening, do hit tests. We perform hit tests in the following order:
+        // 1. The element directly below the feet of the stickman
+        // 2. The element directly above the feet of the stickman
+        guard openUnderneath else { return }
+        let hitTestPoints = [
+            CGPoint(x: player.frame.midX, y: player.frame.minY - player.frame.width/3), // below feet
+            CGPoint(x: player.frame.midX, y: player.frame.minY + player.frame.width/3)  // above feet
+        ]
+
+        let elementObstacles = self.obstacles.compactMap { $0 as? ElementObstacle }
+        let actionNo = keys.modifiers.contains(.shift) ? 1 : 0
+        Task { @ElementActor in
+            for hitPoint in hitTestPoints {
+                let intersectingElements = elementObstacles
+                    .filter { $0.frame.contains(hitPoint) }
+                    .sorted { $0.frame.area < $1.frame.area } // smallest first
+
+                // go through them, perform an action on the first one we hit
+                var performed = false
+                for element in intersectingElements where !performed {
+                    do {
+                        let actions = try element.element.listActions()
+                        print("Available actions: \(actions)")
+                        // perform the first action, or second action if the shift key is pressed
+                        guard actions.count > actionNo else {
+                            print("Element does not have an action #\(actionNo)")
+                            return
+                        }
+                        let action = actions[actionNo]
+                        performed = true // we mark it as performed regardless of the outcome of performing the action
+                        try element.element.performAction(action)
+                    } catch {
+                        print("Error performing action: \(error)")
+                    }
+                }
+
+                if performed { break }
+            }
         }
     }
 
@@ -175,7 +197,7 @@ extension OverlayManager {
         return nil // no collision
     }
 
-    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) -> any Obstacle? {
+    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
         // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
         let smearRect = NSRect(
             minX: min(newFrame.minX, oldFrame.minX),
@@ -184,7 +206,6 @@ extension OverlayManager {
             maxY: oldFrame.minY + (player.isGrounded ? snapTolerance : 0)
         )
         var highestIntersectingYLevel: CGFloat?
-        var highestIntersectingObstacle: any Obstacle?
         if smearRect.minY < 0 {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
@@ -197,7 +218,6 @@ extension OverlayManager {
                     (highestIntersectingYLevel == nil || floorYLevel > highestIntersectingYLevel!)
                 {
                     highestIntersectingYLevel = floorYLevel
-                    highestIntersectingObstacle = obstacle
                 }
             }
         }
@@ -205,7 +225,7 @@ extension OverlayManager {
             // did not intersect with anything, not grounded
             player.isGrounded = false
             player.frame = newFrame
-            return nil
+            return
         }
 
         // player did intersect something, move them to that y-level and mark as grounded
@@ -216,7 +236,5 @@ extension OverlayManager {
         player.isGrounded = true
         player.velocity.height = 0
         player.frame = adjustedFrame
-
-        return highestIntersectingObstacle
     }
 }

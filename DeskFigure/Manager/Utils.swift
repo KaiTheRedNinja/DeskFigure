@@ -20,9 +20,15 @@ extension NSScreen {
     }
 }
 
+extension NSEvent.ModifierFlags: @retroactive Hashable {}
+
 extension NSRect {
     var center: CGPoint {
         .init(x: midX, y: midY)
+    }
+
+    var area: CGFloat {
+        width * height
     }
 
     init(center: CGPoint, size: CGSize) {

@@ -23,17 +23,19 @@ extension Element {
             let appElement = Element(processIdentifier: appPID)
 
             do {
-                // get its windows
-                guard let appComponents = try appElement.getAttribute(.windows) as? [Element] else {
-                    continue
-                }
+                let isHidden = try appElement.getAttribute(.hidden) as? Bool
+                let appWindows = try appElement.getAttribute(.windows) as? [Element]
+
+                // get its windows, app must not be hidden
+                guard let appWindows, isHidden != true else { continue }
 
                 // get the intersecting elements for each window
                 var matchingNodes: [ElementNode] = []
-                for component in appComponents {
-                    guard let matchingNode = try? component.elementsIntersecting(rect: rect) else {
-                        continue
-                    }
+                for windowElement in appWindows {
+                    let isMinimised = try windowElement.getAttribute(.isMinimized) as? Bool // window must not be minimised
+                    guard isMinimised != true,
+                          let matchingNode = try? windowElement.elementsIntersecting(rect: rect)
+                    else { continue }
                     matchingNodes.append(matchingNode)
                 }
 

@@ -65,7 +65,6 @@ extension OverlayManager {
         //        print("------<STA>------")
         for window in accessibilityWindows {
             do {
-                //                guard let title = try window.element.getAttribute(.title) as? String else { continue }
                 guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
 
                 // get all the rects
@@ -80,8 +79,6 @@ extension OverlayManager {
                 // add the window's elements and frame
                 elementRects.append(contentsOf: elementsInWindow)
                 windowRects.append(windowFrame)
-
-                //                print("Window from \(appName ?? "UNKNOWN") at \(windowFrame) has \(elementsInWindow.count) fragments")
             } catch {
                 print("Errors getting window: \(error)")
             }
@@ -142,16 +139,8 @@ extension OverlayManager {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
                 guard appName != "DeskFigure" else { continue } // ignore our own window
-                let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
-                //                print("App \(appName ?? "UNKNOWN")")
-                if isHidden == true {
-                    //                    print("    Skipping, hidden")
-                    continue
-                }
                 for window in app.windows {
-                    guard let windowId = try? window.element.getWindowID()
-                            else {
-                        //                        print("    Window has no frame")
+                    guard let windowId = try? window.element.getWindowID() else {
                         continue
                     }
                     accessibilityWindows.append((windowId, window, appName))

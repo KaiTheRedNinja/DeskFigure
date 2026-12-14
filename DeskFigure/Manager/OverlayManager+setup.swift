@@ -104,9 +104,9 @@ internal extension OverlayManager {
                 captureInput = false
             }
             if event.type == .keyDown {
-                OverlayManager.shared.keys.keyDown(keyCode)
+                OverlayManager.shared.keys.keyDown(keyCode, modifiers: event.modifierFlags)
             } else {
-                OverlayManager.shared.keys.keyUp(keyCode)
+                OverlayManager.shared.keys.keyUp(keyCode, modifiers: event.modifierFlags)
             }
         }
         return nil
