@@ -1,8 +1,30 @@
 # DeskFigure
 A small stick figure on your desktop
 
+<img width="1220" height="904" alt="DeskFigure" src="https://github.com/user-attachments/assets/5fe6fd0c-f5b8-4792-b6ff-0f313e9f3220" />
+
 ## The Idea
 Use the Accessibility API to determine all interactable and decorational UI elements on a page. Use this to make a platformer.
+
+DeskFigure works best on non-fullscreen Finder windows and files on the Desktop.
+
+## Currently supported features
+- Multiple screens
+- Turning Finder into a platformer
+- Enable/disable via menu bar accessory
+
+## How to install
+1. Download `DeskFigure.zip` from [the releases page](https://github.com/KaiTheRedNinja/DeskFigure/releases)
+2. Unzip it inside of `/Applications` or `~/Applications`. This should produce `DeskFigure.app`
+3. Right-click -> Open
+4. If you get an unidentified developer error, do the following:
+    a. Open System Settings
+    b. Go to Privacy & Security -> Security (near the bottom)
+    c. In the message saying "DeskFigure was blocked [....]", click Open Anyway
+5. When you first open the app, follow the instructions to grant Accessibility access.
+
+## Security Concerns
+DeskFigure does not record, store, or transmit any of your data and can run entirely offline.
 
 ## Todo
 - [x] Copy over the Swift Accessibility API wrapper
