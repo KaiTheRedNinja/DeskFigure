@@ -22,7 +22,12 @@ import Output
     private static let logger = Logger()
 
     /// Initializes the accessibility framework.
-    public init?(askIfNotGranted: Bool = true) async {
+    ///
+    /// - Parameters:
+    ///   - askIfNotGranted: Whether to show a prompt to the user asking for
+    ///   accessibility permissions if they have not yet granted them
+    ///   - minimalMode: Whether to create this Access in minimal mode, which consists of only `system`.
+    public init?(askIfNotGranted: Bool = true, minimalMode: Bool = false) async {
         guard await Element.confirmProcessTrustedStatus(askIfNotGranted: askIfNotGranted) else {
             return nil
         }

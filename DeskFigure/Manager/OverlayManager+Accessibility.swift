@@ -41,7 +41,7 @@ extension OverlayManager {
 
     /// Displays rectangles derived from elements intersecting a given target
     @ElementActor
-    func getAccessibilityObstacles(intersecting target: NSRect) async {
+    func getAccessibilityObstacles(intersecting target: NSRect) {
         // Determine the order of windows using CGWindow
         let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
@@ -78,7 +78,7 @@ extension OverlayManager {
         for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
 
         // determine the windows using the accessibility API
-        let elements = await access!.elementsIntersecting(rect: target)
+        let elements = Element.allElementsIntersecting(rect: target)
         var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
         for app in elements.apps {
             do {

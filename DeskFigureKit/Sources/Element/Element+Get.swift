@@ -32,37 +32,6 @@ public extension Element {
         return processIdentifier
     }
 
-    /// Determines the elements from this node that intersect with the given rect. If this node does not intersect with the rect, or does
-    /// not have a frame, it returns nil. If it does. it returns an ``ElementNode`` representing this element, containing all child elements
-    /// that intersect.
-    ///
-    /// "Intersect" includes both subsets and supersets.
-    func elementsIntersecting(rect: CGRect) throws -> ElementNode? {
-        // get the frame, ensure it intersects
-        guard let frame = try? self.getAttribute(.frame) as? CGRect,
-              frame.intersects(rect)
-        else {
-            return nil
-        }
-
-        // if it does, get its actions and children
-        let actions = try self.listActions()
-        var children: [ElementNode] = []
-        if let childElements = try? self.getAttribute(.childElements) as? [Element] {
-            children = try childElements.compactMap {
-                try $0.elementsIntersecting(rect: rect)
-            }
-        }
-
-        // return the node
-        return ElementNode(
-            element: self,
-            frame: frame,
-            actions: actions,
-            children: children
-        )
-    }
-
     /// Returns the CoreGraphics Window ID of a window element
     func getWindowID() throws -> CGWindowID {
         var id: CGWindowID = 0
