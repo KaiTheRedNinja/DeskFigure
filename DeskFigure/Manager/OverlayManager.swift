@@ -25,7 +25,7 @@ class OverlayManager {
 
     var showBorder: Bool {
         // capturing input, but pressing an unrelated key
-        captureInput && !pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD])
+        captureInput && !keys.pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD])
     }
 
     @ObservationIgnored var obstacles: [Obstacle] = []
@@ -36,7 +36,7 @@ class OverlayManager {
         upperLegLength: 10.0,
         lowerLegLength: 10.0
     )
-    @ObservationIgnored var pressedKeys: Set<InputKeyCode> = []
+    @ObservationIgnored var keys: KeyHolder = .init()
     @ObservationIgnored var windows: [OverlayWindow] = []
 
     @ObservationIgnored var checkTimer: Timer?
@@ -53,7 +53,6 @@ class OverlayManager {
         self.access = nil
         self.windows = []
         self.obstacles = []
-        self.pressedKeys = []
         self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)
 
         self.showHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
@@ -99,5 +98,41 @@ class OverlayManager {
             window.overlayContentView.drawBorder = showHitboxes || showBorder
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
+    }
+}
+
+struct KeyHolder: Hashable {
+    var pressedKeys: Set<InputKeyCode> = []
+    var handledKeys: Set<InputKeyCode> = []
+
+    init() {}
+
+    mutating func keyDown(_ code: InputKeyCode) {
+        pressedKeys.insert(code)
+        handledKeys.remove(code)
+    }
+
+    mutating func keyUp(_ code: InputKeyCode) {
+        pressedKeys.insert(code)
+        handledKeys.remove(code)
+    }
+
+    /// Returns whether a given key is down
+    func isKeyDown(_ code: InputKeyCode) -> Bool {
+        pressedKeys.contains(code)
+    }
+
+    /// Returns whether a given key is down and has not yet been handled.
+    ///
+    /// If `true`, this function will mark the key as handled.
+    mutating func wasKeyJustPressed(_ code: InputKeyCode) -> Bool {
+        guard isKeyDown(code) else { return false }
+        return handledKeys.insert(code).inserted
+    }
+
+    /// Marks a given key as handled. Does nothing if the key is not currently pressed.
+    mutating func markKeyAsHandled(_ code: InputKeyCode) {
+        guard isKeyDown(code) else { return }
+        handledKeys.insert(code)
     }
 }

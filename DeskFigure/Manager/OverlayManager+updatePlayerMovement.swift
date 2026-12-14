@@ -47,9 +47,9 @@ extension OverlayManager {
 
         // Player input and jump impulse
         var hAccel: CGFloat = 0
-        if pressedKeys.contains(.keyboardA) { hAccel -= horizontalAcceleration*dt }
-        if pressedKeys.contains(.keyboardD) { hAccel += horizontalAcceleration*dt }
-        if pressedKeys.contains(.keyboardW) {
+        if keys.isKeyDown(.keyboardA) { hAccel -= horizontalAcceleration*dt }
+        if keys.isKeyDown(.keyboardD) { hAccel += horizontalAcceleration*dt }
+        if keys.isKeyDown(.keyboardW) {
             if isInClimbablePosition(oldFrame: player.frame) {
                 player.velocity.height = climbVelocity
                 isClimbing = true
@@ -58,7 +58,8 @@ extension OverlayManager {
                 player.isGrounded = false
             }
         }
-        let fazeThroughGround = pressedKeys.contains(.keyboardS)
+        let fazeThroughGround = keys.isKeyDown(.keyboardS)
+        let openUnderneath = keys.wasKeyJustPressed(.keyboardSpace)
         player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width + hAccel, max: maxHorizontalVelocity),
             height: player.velocity.height
@@ -74,7 +75,7 @@ extension OverlayManager {
         }
 
         // drag only applies when not controlling the player's horizontal motion, OR the acceleration is opposite the velocity
-        if pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty || hAccel*player.velocity.width < 0 {
+        if keys.pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty || hAccel*player.velocity.width < 0 {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(1e-6, player.velocity.width - deceleration*dt)

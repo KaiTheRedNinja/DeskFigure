@@ -104,9 +104,9 @@ internal extension OverlayManager {
                 captureInput = false
             }
             if event.type == .keyDown {
-                OverlayManager.shared.pressedKeys.insert(keyCode)
+                OverlayManager.shared.keys.keyDown(keyCode)
             } else {
-                OverlayManager.shared.pressedKeys.remove(keyCode)
+                OverlayManager.shared.keys.keyUp(keyCode)
             }
         }
         return nil
