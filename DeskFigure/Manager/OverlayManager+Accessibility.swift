@@ -46,7 +46,11 @@ extension OverlayManager {
         let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
         let infoList = windowsListInfo as! [[String:Any]]
-        let visibleWindows = infoList.filter{ $0["kCGWindowLayer"] as! Int == 0 }
+        let visibleWindowIDs = infoList.compactMap {
+            ($0["kCGWindowLayer"] as! Int == 0)
+                ? $0["kCGWindowNumber"] as? CGWindowID
+                : nil
+        }.reversed()
 
         struct WindowID: Hashable {
             var appPID: pid_t
@@ -70,13 +74,12 @@ extension OverlayManager {
             }
         }
         // back first, front last
-        let windowOrder = visibleWindows.compactMap { WindowID(details: $0) }
-        var windowOrderForID: [WindowID: Int] = [:]
-        for (index, windowId) in windowOrder.enumerated() { windowOrderForID[windowId] = index }
+        var windowOrderForID: [CGWindowID: Int] = [:]
+        for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
 
         // determine the windows using the accessibility API
         let elements = await access!.elementsIntersecting(rect: target)
-        var accessibilityWindows: [(WindowID, ElementNode, String?)] = []
+        var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
@@ -88,11 +91,12 @@ extension OverlayManager {
                     continue
                 }
                 for window in app.windows {
-                    guard let windowFrame = window.frame else {
+                    guard let windowId = try? window.element.getWindowID()
+                    else {
                         //                        print("    Window has no frame")
                         continue
                     }
-                    accessibilityWindows.append((WindowID(appPID: app.appPID, bounds: NSScreen.screenToAccessibility(rect: windowFrame)), window, appName))
+                    accessibilityWindows.append((windowId, window, appName))
                 }
             } catch {
                 print("Error element details: \(error)")
@@ -102,7 +106,7 @@ extension OverlayManager {
         // we now have the windows from the accessibility API, we sort them according to windowOrder
         // windows that are not present in windowOrder are assumed to be at the back
         accessibilityWindows.sort { (lhs, rhs) in
-            windowOrderForID[lhs.0] ?? -1 < windowOrderForID[rhs.0] ?? -1
+            windowOrderForID[lhs.0] ?? -1 > windowOrderForID[rhs.0] ?? -1
         }
 
         // add the rects in each window to an array of rects

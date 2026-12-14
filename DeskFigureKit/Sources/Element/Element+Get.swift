@@ -81,4 +81,7 @@ public extension Element {
 }
 
 @_silgen_name("_AXUIElementGetWindow")
-func _AXUIElementGetWindow(_ element: AXUIElement, _ id: UnsafeMutablePointer<CGWindowID>) -> AXError
+private func _AXUIElementGetWindow(
+    _ element: AXUIElement,
+    _ id: UnsafeMutablePointer<CGWindowID>
+) -> AXError
