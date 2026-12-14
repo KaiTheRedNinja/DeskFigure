@@ -7,7 +7,6 @@
 
 import SwiftUI
 import Combine
-import Access
 import Element
 import Input
 
@@ -15,7 +14,7 @@ import Input
 @Observable
 @MainActor
 class OverlayManager {
-    var access: Access?
+    var accessGranted: Bool = false
     var showHitboxes: Bool {
         didSet {
             UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes")
@@ -50,7 +49,7 @@ class OverlayManager {
     static let shared: OverlayManager = .init()
 
     private init() {
-        self.access = nil
+        self.accessGranted = false
         self.windows = []
         self.obstacles = []
         self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)

@@ -7,27 +7,27 @@
 
 import SwiftUI
 import Combine
-import Access
+import Element
 import Input
 
 extension OverlayManager {
     func checkAccess(openPrefsIfFailed: Bool = false) {
-        guard access == nil else {
+        guard accessGranted == false else {
             checkTimer?.invalidate()
             checkTimer = nil
             return
         }
         Task {
             print("Checking status...")
-            let access = await Access(askIfNotGranted: false)
-            print("Status: \(access == nil)")
-            self.access = access
-            if access != nil {
+            let access = await Element.confirmProcessTrustedStatus(askIfNotGranted: openPrefsIfFailed)
+            print("Status: \(access)")
+            self.accessGranted = access
+            if access {
                 self.onAccessGranted()
             }
 
             if openPrefsIfFailed {
-                if access == nil {
+                if access == false {
                     print("Check failed, opening preferences")
                     openWindow?(id: settingsId)
                 } else {

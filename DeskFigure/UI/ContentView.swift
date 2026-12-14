@@ -1,14 +1,13 @@
 import SwiftUI
 import Combine
 import Element
-import Access
 import Input
 
 struct ContentView: View {
     @State var overlayManager: OverlayManager
 
     var body: some View {
-        if overlayManager.access != nil {
+        if overlayManager.accessGranted {
             accessGrantedScreen
         } else {
             checkAccessScreen

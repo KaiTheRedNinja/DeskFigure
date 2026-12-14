@@ -29,7 +29,7 @@ struct ContentMenuBar: View {
     @Environment(\.openWindow) var openWindow
 
     var body: some View {
-        if overlayManager.access != nil {
+        if overlayManager.accessGranted {
             Label("Access granted!", systemImage: "checkmark.circle")
                 .tint(.green)
         } else {
