@@ -115,7 +115,10 @@ extension OverlayManager {
 
         func allRects(node: ElementNode) -> [ElementObstacle] {
             var results: [ElementObstacle] = []
-            if let frame = node.frame { results.append(.init(frame: frame, element: node.element)) }
+            if let frame = node.frame,
+               (try? node.element.getAttribute(.role)) as? ElementRole != .group { // groups are ignored
+                results.append(.init(frame: frame, element: node.element))
+            }
             for child in node.children {
                 guard let childFrame = child.frame,
                       !windowRects.contains(where: { $0.contains(childFrame) })
@@ -172,7 +175,7 @@ extension OverlayManager {
             }
 
             if self.obstacles.count > 1_000 {
-                // for performance reasons, we trim all obstacles if they exceed 1_000.
+                // for performance reasons, we trim all prior obstacles if they exceed 1_000.
                 // Something must have gone very wrong for this to happen.
                 self.obstacles = []
             }
