@@ -42,72 +42,7 @@ extension OverlayManager {
     /// Displays rectangles derived from elements intersecting a given target
     @ElementActor
     func getAccessibilityObstacles(intersecting target: NSRect) {
-        // Determine the order of windows using CGWindow
-        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
-        let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
-        let infoList = windowsListInfo as! [[String:Any]]
-        let visibleWindowIDs = infoList.compactMap {
-            ($0["kCGWindowLayer"] as! Int == 0)
-                ? $0["kCGWindowNumber"] as? CGWindowID
-                : nil
-        }.reversed()
-
-        struct WindowID: Hashable {
-            var appPID: pid_t
-            var bounds: NSRect
-
-            init(appPID: pid_t, bounds: NSRect) {
-                self.appPID = appPID
-                self.bounds = bounds
-            }
-
-            init?(details: [String: Any]) {
-                guard let pid = details["kCGWindowOwnerPID"] as? pid_t,
-                      let bounds = details["kCGWindowBounds"] as? [String: CGFloat],
-                      let x = bounds["X"],
-                      let y = bounds["Y"],
-                      let width = bounds["Width"],
-                      let height = bounds["Height"]
-                        else { return nil }
-                self.appPID = pid
-                self.bounds = .init(x: x, y: y, width: width, height: height)
-            }
-        }
-        // back first, front last
-        var windowOrderForID: [CGWindowID: Int] = [:]
-        for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
-
-        // determine the windows using the accessibility API
-        let elements = Element.allElementsIntersecting(rect: target)
-        var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
-        for app in elements.apps {
-            do {
-                let appName = try app.appElement.getAttribute(.title) as? String
-                guard appName != "DeskFigure" else { continue } // ignore our own window
-                let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
-                //                print("App \(appName ?? "UNKNOWN")")
-                if isHidden == true {
-                    //                    print("    Skipping, hidden")
-                    continue
-                }
-                for window in app.windows {
-                    guard let windowId = try? window.element.getWindowID()
-                    else {
-                        //                        print("    Window has no frame")
-                        continue
-                    }
-                    accessibilityWindows.append((windowId, window, appName))
-                }
-            } catch {
-                print("Error element details: \(error)")
-            }
-        }
-
-        // we now have the windows from the accessibility API, we sort them according to windowOrder
-        // windows that are not present in windowOrder are assumed to be at the back
-        accessibilityWindows.sort { (lhs, rhs) in
-            windowOrderForID[lhs.0] ?? -1 > windowOrderForID[rhs.0] ?? -1
-        }
+        let accessibilityWindows = getWindows(intersecting: target)
 
         // add the rects in each window to an array of rects
         var elementRects: [ElementObstacle] = []
@@ -129,7 +64,7 @@ extension OverlayManager {
         }
 
         //        print("------<STA>------")
-        for (_, window, _) in accessibilityWindows {
+        for window in accessibilityWindows {
             do {
                 //                guard let title = try window.element.getAttribute(.title) as? String else { continue }
                 guard let windowFrame = try window.element.getAttribute(.frame) as? NSRect else { continue }
@@ -183,5 +118,56 @@ extension OverlayManager {
             self.obstacles += finalElements + screenObstacles
             updateRects()
         }
+    }
+
+    @ElementActor
+    private func getWindows(intersecting target: NSRect) -> [ElementNode] {
+        // Determine the order of windows using CGWindow
+        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
+        let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
+        let infoList = windowsListInfo as! [[String:Any]]
+        let visibleWindowIDs = infoList.compactMap {
+            ($0["kCGWindowLayer"] as! Int == 0)
+            ? $0["kCGWindowNumber"] as? CGWindowID
+            : nil
+        }.reversed()
+
+        // back first, front last
+        var windowOrderForID: [CGWindowID: Int] = [:]
+        for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
+
+        // determine the windows using the accessibility API
+        let elements = Element.allElementsIntersecting(rect: target)
+        var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
+        for app in elements.apps {
+            do {
+                let appName = try app.appElement.getAttribute(.title) as? String
+                guard appName != "DeskFigure" else { continue } // ignore our own window
+                let isHidden = try app.appElement.getAttribute(.hidden) as? Bool
+                //                print("App \(appName ?? "UNKNOWN")")
+                if isHidden == true {
+                    //                    print("    Skipping, hidden")
+                    continue
+                }
+                for window in app.windows {
+                    guard let windowId = try? window.element.getWindowID()
+                            else {
+                        //                        print("    Window has no frame")
+                        continue
+                    }
+                    accessibilityWindows.append((windowId, window, appName))
+                }
+            } catch {
+                print("Error element details: \(error)")
+            }
+        }
+
+        // we now have the windows from the accessibility API, we sort them according to windowOrder
+        // windows that are not present in windowOrder are assumed to be at the back
+        accessibilityWindows.sort { (lhs, rhs) in
+            windowOrderForID[lhs.0] ?? -1 > windowOrderForID[rhs.0] ?? -1
+        }
+
+        return accessibilityWindows.map { $0.1 }
     }
 }
