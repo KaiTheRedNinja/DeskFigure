@@ -41,8 +41,8 @@ DeskFigure does not record, store, or transmit any of your data and can run enti
 - [ ] Polish
   - [x] Lazy loading
   - [x] Menu bar app instead of window-based app
-  - [ ] Stickman able to click stuff
-  - [ ] Interacting with apps other than Finder
+  - [x] Stickman able to click stuff
+  - [x] Interacting with apps other than Finder
   - [ ] Change colour of stickman
   - [ ] Multiple stickmen?
 
