@@ -25,7 +25,7 @@ class OverlayManager {
 
     var showBorder: Bool {
         // capturing input, but pressing an unrelated key
-        captureInput && !keys.pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD])
+        captureInput && !keys.pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD, .keyboardSpace])
     }
 
     @ObservationIgnored var obstacles: [Obstacle] = []
@@ -113,7 +113,7 @@ struct KeyHolder: Hashable {
     }
 
     mutating func keyUp(_ code: InputKeyCode) {
-        pressedKeys.insert(code)
+        pressedKeys.remove(code)
         handledKeys.remove(code)
     }
 

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Input
+import Element
 
 let horizontalAcceleration: CGFloat = 5000
 let jumpVelocity: CGFloat = 750
@@ -102,7 +103,25 @@ extension OverlayManager {
         // if falling (or instructed to faze), update for a falling player
         // note that the user cannot fall while climbing
         if !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
-            updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
+            let ground = updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
+            guard openUnderneath, let groundElement = ground as? ElementObstacle else { return } // our work here is done
+
+            // perform the primary action for this ui element
+            Task { @ElementActor in
+                do {
+                    let actions = try groundElement.element.listActions()
+                    print("Available actions: \(actions)")
+                    // perform the first action
+                    guard !actions.isEmpty else {
+                        print("Element has no actions to perform")
+                        return
+                    }
+                    let action = actions[0]
+                    try groundElement.element.performAction(action)
+                } catch {
+                    print("Error performing action: \(error)")
+                }
+            }
         } else {
             player.frame = newFrame
         }
@@ -156,7 +175,7 @@ extension OverlayManager {
         return nil // no collision
     }
 
-    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
+    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) -> any Obstacle? {
         // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
         let smearRect = NSRect(
             minX: min(newFrame.minX, oldFrame.minX),
@@ -165,6 +184,7 @@ extension OverlayManager {
             maxY: oldFrame.minY + (player.isGrounded ? snapTolerance : 0)
         )
         var highestIntersectingYLevel: CGFloat?
+        var highestIntersectingObstacle: any Obstacle?
         if smearRect.minY < 0 {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
@@ -172,8 +192,12 @@ extension OverlayManager {
             for obstacle in obstacles where obstacle.frame.intersects(smearRect) {
                 // the obstacle intersects! Determine if the floor is squeezed between the two layers
                 let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
-                for floorYLevel in floorYLevels where smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY {
-                    highestIntersectingYLevel = max(highestIntersectingYLevel ?? -.infinity, floorYLevel)
+                for floorYLevel in floorYLevels where
+                    (smearRect.minY <= floorYLevel && floorYLevel <= smearRect.maxY) &&
+                    (highestIntersectingYLevel == nil || floorYLevel > highestIntersectingYLevel!)
+                {
+                    highestIntersectingYLevel = floorYLevel
+                    highestIntersectingObstacle = obstacle
                 }
             }
         }
@@ -181,7 +205,7 @@ extension OverlayManager {
             // did not intersect with anything, not grounded
             player.isGrounded = false
             player.frame = newFrame
-            return
+            return nil
         }
 
         // player did intersect something, move them to that y-level and mark as grounded
@@ -192,5 +216,7 @@ extension OverlayManager {
         player.isGrounded = true
         player.velocity.height = 0
         player.frame = adjustedFrame
+
+        return highestIntersectingObstacle
     }
 }

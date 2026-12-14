@@ -59,7 +59,7 @@ extension Element {
         let result = AXUIElementPerformAction(element, action as CFString)
         let error = ElementError(from: result)
         switch error {
-        case .success, .systemFailure, .illegalArgument:
+        case .success, .systemFailure, .illegalArgument, .attributeUnsupported:
             break
         case .actionUnsupported, .apiDisabled, .invalidElement, .notImplemented, .timeout:
             throw error
