@@ -20,7 +20,9 @@ Use the Accessibility API to determine all interactable and decorational UI elem
   - [x] Lazy loading
   - [x] Menu bar app instead of window-based app
   - [ ] Stickman able to click stuff
+  - [ ] Interacting with apps other than Finder
   - [ ] Change colour of stickman
+  - [ ] Multiple stickmen?
 
 ## Credits
 `DeskFigureKit` is derived from [Vosh](https://github.com/Choominator/Vosh), which is the amazing work of [João Santos](https://github.com/Choominator). This is the code that interfaces with the macOS Accessibility API in a Swift-friendly manner.
