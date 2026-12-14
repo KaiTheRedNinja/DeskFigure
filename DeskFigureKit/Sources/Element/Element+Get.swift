@@ -32,14 +32,6 @@ public extension Element {
         return processIdentifier
     }
 
-    /// Returns the descriptions of the actions that this element supports
-    func getActionDescriptions() throws -> [String] {
-        let actions = try self.listActions()
-        return try actions.compactMap {
-            try self.describeAction($0)
-        }
-    }
-
     /// Determines the elements from this node that intersect with the given rect. If this node does not intersect with the rect, or does
     /// not have a frame, it returns nil. If it does. it returns an ``ElementNode`` representing this element, containing all child elements
     /// that intersect.
@@ -70,4 +62,23 @@ public extension Element {
             children: children
         )
     }
+
+    /// Returns the CoreGraphics Window ID of a window element
+    func getWindowID() throws -> CGWindowID {
+        var id: CGWindowID = 0
+        let result = _AXUIElementGetWindow(element, &id)
+        let error = ElementError(from: result)
+        switch error {
+        case .success, .systemFailure, .attributeUnsupported, .illegalArgument:
+            break
+        case .apiDisabled, .invalidElement, .notEnoughPrecision, .notImplemented, .timeout:
+            throw error
+        default:
+            fatalError("Unexpected error getting window ID: \(error)")
+        }
+        return id
+    }
 }
+
+@_silgen_name("_AXUIElementGetWindow")
+func _AXUIElementGetWindow(_ element: AXUIElement, _ id: UnsafeMutablePointer<CGWindowID>) -> AXError
