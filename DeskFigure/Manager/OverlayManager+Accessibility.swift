@@ -119,11 +119,16 @@ extension OverlayManager {
     @ElementActor
     private func getWindows(intersecting target: NSRect) -> [ElementNode] {
         // Determine the order of windows using CGWindow
-        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
+        let options = CGWindowListOption(arrayLiteral: .optionAll)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
         let infoList = windowsListInfo as! [[String:Any]]
+//        let visibleWindowIDs = infoList.compactMap {
+//            ($0["kCGWindowLayer"] as! Int == 0)
+//            ? $0["kCGWindowNumber"] as? CGWindowID
+//            : nil
+//        }.reversed()
         let visibleWindowIDs = infoList.compactMap {
-            ($0["kCGWindowLayer"] as! Int == 0)
+            ($0["kCGWindowIsOnscreen"] as? Bool == true)
             ? $0["kCGWindowNumber"] as? CGWindowID
             : nil
         }.reversed()

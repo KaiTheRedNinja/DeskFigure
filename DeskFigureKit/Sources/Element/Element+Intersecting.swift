@@ -10,9 +10,11 @@ import Cocoa
 extension Element {
     /// Finds all accessibility elements on screen that intersect with a rect. This includes subsets and supersets.
     public static func allElementsIntersecting(rect: CGRect) -> IntersectionReport {
+        let allApps = NSWorkspace.shared.runningApplications
+
         // get the process IDs of running applications which have UIs
-        let visibleAppPIDs = NSWorkspace.shared.runningApplications
-            .filter { $0.activationPolicy == .regular }
+        let visibleAppPIDs = allApps
+            .filter { $0.activationPolicy != .prohibited && !$0.isHidden && !$0.isTerminated }
             .map { $0.processIdentifier }
 
         var apps: [IntersectingApp] = []
