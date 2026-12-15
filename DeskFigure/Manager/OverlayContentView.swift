@@ -9,6 +9,7 @@ import SwiftUI
 
 class OverlayContentView: NSView {
     var renderables: [Renderable] = []
+    var overlayString: String = ""
     var drawBorder: Bool = true
 
     override func draw(_ dirtyRect: NSRect) {
@@ -19,7 +20,7 @@ class OverlayContentView: NSView {
             rectangle.lineWidth = 5
             rectangle.stroke()
 
-            let desc = NSString(string: "Press esc to deactivate DeskFigure\n\(renderables.count) renderables")
+            let desc = NSString(string: overlayString + "\nPress esc to deactivate DeskFigure\n\(renderables.count) renderables")
             let descFontAttributes = [
                 NSAttributedString.Key.foregroundColor: NSColor.red
             ]

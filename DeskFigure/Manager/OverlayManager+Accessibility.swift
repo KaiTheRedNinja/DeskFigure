@@ -12,12 +12,19 @@ import Input
 extension OverlayManager {
     /// Updates accessibility
     func updateAccessibilityObstacles(dt: TimeInterval) {
-        // update obstacle rects at 10Hz
-        timeSinceLastAccessibilityUpdate += dt
-        timeSinceLastFullAccessibilityUpdate += dt
-        if timeSinceLastFullAccessibilityUpdate > 10 { // do a full-screen update every 10s
-            timeSinceLastFullAccessibilityUpdate = 0
+        // remove the excess update dates
+        if lastAccessibilityUpdates.count > 10 {
+            lastAccessibilityUpdates = Array(lastAccessibilityUpdates.dropFirst(lastAccessibilityUpdates.count - 10))
+        }
+
+        // if the task has been cancelled or does not exist, start it up
+        guard accessibilityTask?.isCancelled ?? true else { return }
+        totalAccessibilityUpdates += 1
+        lastAccessibilityUpdates.append(.now)
+
+        if totalAccessibilityUpdates % 100 == 0 { // do a full-screen update every 100 local updates (about once every 5s)
             Task {
+                defer { accessibilityTask = nil }
                 print("Started full screen update")
                 var intersectingScreens = NSScreen.screens.filter { player.frame.intersects($0.frame) }
                 if intersectingScreens.isEmpty, let main = NSScreen.main {
@@ -30,9 +37,9 @@ extension OverlayManager {
                 }
                 print("Done with full screen update")
             }
-        } else if timeSinceLastAccessibilityUpdate > 0.1 { // do a narrow update every 0.1s, except when it would intersect with the full screen check
-            timeSinceLastAccessibilityUpdate = 0
-            Task {
+        } else {
+            accessibilityTask = Task {
+                defer { accessibilityTask = nil }
                 await getAccessibilityObstacles(intersecting: NSScreen.screenToAccessibility(rect: player.searchRegion))
             }
         }

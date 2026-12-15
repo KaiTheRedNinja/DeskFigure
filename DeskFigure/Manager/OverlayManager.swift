@@ -40,9 +40,11 @@ class OverlayManager {
 
     @ObservationIgnored var checkTimer: Timer?
     @ObservationIgnored var gameTimer: Timer?
+    @ObservationIgnored var accessibilityTask: Task<Void, Never>?
     @ObservationIgnored var keyEventTap: CFMachPort?
-    @ObservationIgnored var timeSinceLastAccessibilityUpdate: TimeInterval = 1_000
-    @ObservationIgnored var timeSinceLastFullAccessibilityUpdate: TimeInterval = 1_000
+
+    @ObservationIgnored var lastAccessibilityUpdates: [Date] = [] // the dates that the last 10 accessibility updates started
+    @ObservationIgnored var totalAccessibilityUpdates: Int = 0
 
     @ObservationIgnored var openWindow: OpenWindowAction?
 
@@ -72,6 +74,10 @@ class OverlayManager {
 
     /// Shows rectangles on all windows
     func updateRects() {
+        let updatesPerSecond: CGFloat? = if let latestDate = lastAccessibilityUpdates.max(), let earliestDate = lastAccessibilityUpdates.min() {
+            CGFloat(lastAccessibilityUpdates.count - 1)/latestDate.timeIntervalSince(earliestDate)
+        } else { nil }
+
         for window in windows {
             // determine which rects to show
             var renderedRects: [any Renderable] = []
@@ -94,6 +100,7 @@ class OverlayManager {
 
             // render them
             window.overlayContentView.renderables = renderedRects
+            window.overlayContentView.overlayString = "\(updatesPerSecond, default: "Unknown") updates per second"
             window.overlayContentView.drawBorder = showHitboxes || showBorder
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
