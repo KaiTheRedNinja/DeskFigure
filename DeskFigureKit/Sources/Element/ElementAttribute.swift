@@ -131,116 +131,115 @@ public enum ElementAttribute: String {
     case criticalValue = "AXCriticalValue"
 }
 
-public protocol TypedElementAttribute {
-    associatedtype CastType
-    var stringValue: String { get }
-}
+import Foundation
 
-public struct RoleElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXRole" }; public typealias CastType = ElementRole }
-public struct SubroleElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXSubrole" }; public typealias CastType = Element }
-public struct RoleDescriptionElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXRoleDescription" }; public typealias CastType = Element }
-public struct TitleElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXTitle" }; public typealias CastType = Element }
-public struct DescriptionElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXDescription" }; public typealias CastType = Element }
-public struct HelpElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXHelp" }; public typealias CastType = Element }
-public struct ParentElementAttribute: TypedElementAttribute                     { public var stringValue: String { "AXParent" }; public typealias CastType = Element }
-public struct ChildrenElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXChildren" }; public typealias CastType = Element }
-public struct ChildrenInNavigationOrderElementAttribute: TypedElementAttribute  { public var stringValue: String { "AXChildrenInNavigationOrder" }; public typealias CastType = Element }
-public struct SelectedChildrenElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXSelectedChildren" }; public typealias CastType = Element }
-public struct VisibleChildrenElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXVisibleChildren" }; public typealias CastType = Element }
-public struct WindowElementAttribute: TypedElementAttribute                     { public var stringValue: String { "AXWindow" }; public typealias CastType = Element }
-public struct TopLevelUIElementElementAttribute: TypedElementAttribute          { public var stringValue: String { "AXTopLevelUIElement" }; public typealias CastType = Element }
-public struct TitleUIElementElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXTitleUIElement" }; public typealias CastType = Element }
-public struct ServesAsTitleForUIElementElementAttribute: TypedElementAttribute  { public var stringValue: String { "AXServesAsTitleForUIElement" }; public typealias CastType = Element }
-public struct LinkedUIElementsElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXLinkedUIElements" }; public typealias CastType = Element }
-public struct SharedFocusElementsElementAttribute: TypedElementAttribute        { public var stringValue: String { "AXSharedFocusElements" }; public typealias CastType = Element }
-public struct FocusableAncestorElementAttribute: TypedElementAttribute          { public var stringValue: String { "AXFocusableAncestor" }; public typealias CastType = Element }
-public struct EnabledElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXEnabled" }; public typealias CastType = Element }
-public struct FocusedElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXFocused" }; public typealias CastType = Element }
-public struct PositionElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXPosition" }; public typealias CastType = Element }
-public struct SizeElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXSize" }; public typealias CastType = Element }
-public struct FrameElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXFrame" }; public typealias CastType = Element }
-public struct ValueElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXValue" }; public typealias CastType = Element }
-public struct ValueDescriptionElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXValueDescription" }; public typealias CastType = Element }
-public struct MinValueElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXMinValue" }; public typealias CastType = Element }
-public struct MaxValueElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXMaxValue" }; public typealias CastType = Element }
-public struct ValueIncrementElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXValueIncrement" }; public typealias CastType = Element }
-public struct ValueWrapsElementAttribute: TypedElementAttribute                 { public var stringValue: String { "AXValueWraps" }; public typealias CastType = Element }
-public struct AllowedValuesElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXAllowedValues" }; public typealias CastType = Element }
-public struct PlaceholderValueElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXPlaceholderValue" }; public typealias CastType = Element }
-public struct SelectedTextElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXSelectedText" }; public typealias CastType = Element }
-public struct SelectedTextRangeElementAttribute: TypedElementAttribute          { public var stringValue: String { "AXSelectedTextRange" }; public typealias CastType = Element }
-public struct SelectedTextRangesElementAttribute: TypedElementAttribute         { public var stringValue: String { "AXSelectedTextRanges" }; public typealias CastType = Element }
-public struct VisibleTextRangeElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXVisibleTextRange" }; public typealias CastType = Element }
-public struct NumberOfCharactersElementAttribute: TypedElementAttribute         { public var stringValue: String { "AXNumberOfCharacters" }; public typealias CastType = Element }
-public struct SharedTextUIElementsElementAttribute: TypedElementAttribute       { public var stringValue: String { "AXSharedTextUIElements" }; public typealias CastType = Element }
-public struct SharedCharacterRangeElementAttribute: TypedElementAttribute       { public var stringValue: String { "AXSharedCharacterRange" }; public typealias CastType = Element }
-public struct InsertionPointLineNumberElementAttribute: TypedElementAttribute   { public var stringValue: String { "AXInsertionPointLineNumber" }; public typealias CastType = Element }
-public struct MainElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXMain" }; public typealias CastType = Element }
-public struct MinimizedElementAttribute: TypedElementAttribute                  { public var stringValue: String { "AXMinimized" }; public typealias CastType = Element }
-public struct CloseButtonElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXCloseButton" }; public typealias CastType = Element }
-public struct ZoomButtonElementAttribute: TypedElementAttribute                 { public var stringValue: String { "AXZoomButton" }; public typealias CastType = Element }
-public struct MinimizeButtonElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXMinimizeButton" }; public typealias CastType = Element }
-public struct ToolbarButtonElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXToolbarButton" }; public typealias CastType = Element }
-public struct FullScreenButtonElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXFullScreenButton" }; public typealias CastType = Element }
-public struct ProxyElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXProxy" }; public typealias CastType = Element }
-public struct GrowAreaElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXGrowArea" }; public typealias CastType = Element }
-public struct ModalElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXModal" }; public typealias CastType = Element }
-public struct DefaultButtonElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXDefaultButton" }; public typealias CastType = Element }
-public struct CancelButtonElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXCancelButton" }; public typealias CastType = Element }
-public struct MenuItemCmdCharElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXMenuItemCmdChar" }; public typealias CastType = Element }
-public struct MenuItemCmdVirtualKeyElementAttribute: TypedElementAttribute      { public var stringValue: String { "AXMenuItemCmdVirtualKey" }; public typealias CastType = Element }
-public struct MenuItemCmdGlyphElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXMenuItemCmdGlyph" }; public typealias CastType = Element }
-public struct MenuItemCmdModifiersElementAttribute: TypedElementAttribute       { public var stringValue: String { "AXMenuItemCmdModifiers" }; public typealias CastType = Element }
-public struct MenuItemMarkCharElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXMenuItemMarkChar" }; public typealias CastType = Element }
-public struct MenuItemPrimaryUIElementElementAttribute: TypedElementAttribute   { public var stringValue: String { "AXMenuItemPrimaryUIElement" }; public typealias CastType = Element }
-public struct MenuBarElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXMenuBar" }; public typealias CastType = Element }
-public struct WindowsElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXWindows" }; public typealias CastType = Element }
-public struct FrontmostElementAttribute: TypedElementAttribute                  { public var stringValue: String { "AXFrontmost" }; public typealias CastType = Element }
-public struct HiddenElementAttribute: TypedElementAttribute                     { public var stringValue: String { "AXHidden" }; public typealias CastType = Element }
-public struct MainWindowElementAttribute: TypedElementAttribute                 { public var stringValue: String { "AXMainWindow" }; public typealias CastType = Element }
-public struct FocusedWindowElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXFocusedWindow" }; public typealias CastType = Element }
-public struct FocusedUIElementElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXFocusedUIElement" }; public typealias CastType = Element }
-public struct ExtrasMenuBarElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXExtrasMenuBar" }; public typealias CastType = Element }
-public struct RowsElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXRows" }; public typealias CastType = Element }
-public struct VisibleRowsElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXVisibleRows" }; public typealias CastType = Element }
-public struct SelectedRowsElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXSelectedRows" }; public typealias CastType = Element }
-public struct ColumnsElementAttribute: TypedElementAttribute                    { public var stringValue: String { "AXColumns" }; public typealias CastType = Element }
-public struct VisibleColumnsElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXVisibleColumns" }; public typealias CastType = Element }
-public struct SelectedColumnsElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXSelectedColumns" }; public typealias CastType = Element }
-public struct SelectedCellsElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXSelectedCells" }; public typealias CastType = Element }
-public struct SortDirectionElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXSortDirection" }; public typealias CastType = Element }
-public struct ColumnHeaderUIElementsElementAttribute: TypedElementAttribute     { public var stringValue: String { "AXColumnHeaderUIElements" }; public typealias CastType = Element }
-public struct IndexElementAttribute: TypedElementAttribute                      { public var stringValue: String { "AXIndex" }; public typealias CastType = Element }
-public struct DisclosingElementAttribute: TypedElementAttribute                 { public var stringValue: String { "AXDisclosing" }; public typealias CastType = Element }
-public struct DisclosedRowsElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXDisclosedRows" }; public typealias CastType = Element }
-public struct DisclosedByRowElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXDisclosedByRow" }; public typealias CastType = Element }
-public struct HorizontalScrollBarElementAttribute: TypedElementAttribute        { public var stringValue: String { "AXHorizontalScrollBar" }; public typealias CastType = Element }
-public struct VerticalScrollBarElementAttribute: TypedElementAttribute          { public var stringValue: String { "AXVerticalScrollBar" }; public typealias CastType = Element }
-public struct OrientationElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXOrientation" }; public typealias CastType = Element }
-public struct HeaderElementAttribute: TypedElementAttribute                     { public var stringValue: String { "AXHeader" }; public typealias CastType = Element }
-public struct EditedElementAttribute: TypedElementAttribute                     { public var stringValue: String { "AXEdited" }; public typealias CastType = Element }
-public struct TabsElementAttribute: TypedElementAttribute                       { public var stringValue: String { "AXTabs" }; public typealias CastType = Element }
-public struct OverflowButtonElementAttribute: TypedElementAttribute             { public var stringValue: String { "AXOverflowButton" }; public typealias CastType = Element }
-public struct FilenameAttributeElementAttribute: TypedElementAttribute          { public var stringValue: String { "AXFilenameAttribute" }; public typealias CastType = Element }
-public struct ExpandedElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXExpanded" }; public typealias CastType = Element }
-public struct SelectedElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXSelected" }; public typealias CastType = Element }
-public struct SplittersElementAttribute: TypedElementAttribute                  { public var stringValue: String { "AXSplitters" }; public typealias CastType = Element }
-public struct ContentsElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXContents" }; public typealias CastType = Element }
-public struct NextContentsElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXNextContents" }; public typealias CastType = Element }
-public struct PreviousContentsElementAttribute: TypedElementAttribute           { public var stringValue: String { "AXPreviousContents" }; public typealias CastType = Element }
-public struct DocumentElementAttribute: TypedElementAttribute                   { public var stringValue: String { "AXDocument" }; public typealias CastType = Element }
-public struct IncrementerElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXIncrementer" }; public typealias CastType = Element }
-public struct DecrementButtonElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXDecrementButton" }; public typealias CastType = Element }
-public struct IncrementButtonElementAttribute: TypedElementAttribute            { public var stringValue: String { "AXIncrementButton" }; public typealias CastType = Element }
-public struct ColumnTitleElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXColumnTitle" }; public typealias CastType = Element }
-public struct URLElementAttribute: TypedElementAttribute                        { public var stringValue: String { "AXURL" }; public typealias CastType = Element }
-public struct LabelValueElementAttribute: TypedElementAttribute                 { public var stringValue: String { "AXLabelValue" }; public typealias CastType = Element }
-public struct ShownMenuUIElementElementAttribute: TypedElementAttribute         { public var stringValue: String { "AXShownMenuUIElement" }; public typealias CastType = Element }
-public struct FocusedApplicationElementAttribute: TypedElementAttribute         { public var stringValue: String { "AXFocusedApplication" }; public typealias CastType = Element }
-public struct ElementBusyElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXElementBusy" }; public typealias CastType = Element }
-public struct AlternateUIVisibleElementAttribute: TypedElementAttribute         { public var stringValue: String { "AXAlternateUIVisible" }; public typealias CastType = Element }
-public struct IsApplicationRunningElementAttribute: TypedElementAttribute       { public var stringValue: String { "AXIsApplicationRunning" }; public typealias CastType = Element }
-public struct SearchButtonElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXSearchButton" }; public typealias CastType = Element }
-public struct ClearButtonElementAttribute: TypedElementAttribute                { public var stringValue: String { "AXClearButton" }; public typealias CastType = Element }
-public struct WarningValueElementAttribute: TypedElementAttribute               { public var stringValue: String { "AXWarningValue" }; public typealias CastType = Element }
-public struct CriticalValueElementAttribute: TypedElementAttribute              { public var stringValue: String { "AXCriticalValue" }; public typealias CastType = Element }
+extension Element {
+    func getAttrRole()                      throws -> ElementRole?              { try getAttribute(.role) as? ElementRole }
+    func getAttrSubrole()                   throws -> ElementSubrole?           { try getAttribute(.subrole) as? ElementSubrole }
+    func getAttrRoleDescription()           throws -> String?                   { try getAttribute(.roleDescription) as? String }
+    func getAttrTitle()                     throws -> String?                   { try getAttribute(.title) as? String }
+    func getAttrDescription()               throws -> String?                   { try getAttribute(.description) as? String }
+    func getAttrHelp()                      throws -> String?                   { try getAttribute(.help) as? String }
+    func getAttrParent()                    throws -> Element?                  { try getAttribute(.parentElement) as? Element }
+    func getAttrChildren()                  throws -> [Element]?                { try getAttribute(.childElements) as? [Element] }
+    func getAttrChildrenInNavigationOrder() throws -> [Element]?                { try getAttribute(.childElementsInNavigationOrder) as? [Element] }
+    func getAttrSelectedChildren()          throws -> [Element]?                { try getAttribute(.selectedChildrenElements) as? [Element] }
+    func getAttrVisibleChildren()           throws -> [Element]?                { try getAttribute(.visibleChildrenElements) as? [Element] }
+    func getAttrWindow()                    throws -> Element?                  { try getAttribute(.windowElement) as? Element }
+    func getAttrTopLevelUIElement()         throws -> Element?                  { try getAttribute(.topLevelElement) as? Element }
+    func getAttrTitleUIElement()            throws -> Element?                  { try getAttribute(.titleElement) as? Element }
+    func getAttrServesAsTitleForUIElement() throws -> Bool?                     { try getAttribute(.servesAsTitleForElement) as? Bool }
+    func getAttrLinkedUIElements()          throws -> [Element]?                { try getAttribute(.linkedElements) as? [Element] }
+    func getAttrSharedFocusElements()       throws -> [Element]?                { try getAttribute(.sharedFocusElements) as? [Element] }
+    func getAttrFocusableAncestor()         throws -> Element?                  { try getAttribute(.focusableAncestor) as? Element }
+    func getAttrEnabled()                   throws -> Bool?                     { try getAttribute(.isEnabled) as? Bool }
+    func getAttrFocused()                   throws -> Bool?                     { try getAttribute(.isFocused) as? Bool }
+    func getAttrPosition()                  throws -> CGPoint?                  { try getAttribute(.position) as? CGPoint }
+    func getAttrSize()                      throws -> CGSize?                   { try getAttribute(.size) as? CGSize }
+    func getAttrFrame()                     throws -> CGRect?                   { try getAttribute(.frame) as? CGRect }
+    func getAttrValue()                     throws -> UInt32?                   { try getAttribute(.value) as? UInt32 }
+    func getAttrValueDescription()          throws -> String?                   { try getAttribute(.valueDescription) as? String }
+    func getAttrMinValue()                  throws -> CGFloat?                  { try getAttribute(.minValue) as? CGFloat }
+    func getAttrMaxValue()                  throws -> CGFloat?                  { try getAttribute(.maxValue) as? CGFloat }
+    func getAttrValueIncrement()            throws -> CGFloat?                  { try getAttribute(.valueIncrement) as? CGFloat }
+    func getAttrValueWraps()                throws -> Bool?                     { try getAttribute(.valueWraps) as? Bool }
+    func getAttrAllowedValues()             throws -> [CGFloat]?                { try getAttribute(.allowedValues) as? [CGFloat] }
+    func getAttrPlaceholderValue()          throws -> CGFloat?                  { try getAttribute(.placeholderValue) as? CGFloat }
+    func getAttrSelectedText()              throws -> String?                   { try getAttribute(.selectedText) as? String }
+    func getAttrSelectedTextRange()         throws -> Range<String.Index>?      { try getAttribute(.selectedTextRange) as? Range<String.Index> }
+    func getAttrSelectedTextRanges()        throws -> RangeSet<String.Index>?   { try getAttribute(.selectedTextRanges) as? RangeSet<String.Index> }
+    func getAttrVisibleTextRange()          throws -> Range<String.Index>?      { try getAttribute(.visibleTextRange) as? Range<String.Index> }
+    func getAttrNumberOfCharacters()        throws -> Int?                      { try getAttribute(.numberOfCharacters) as? Int }
+    func getAttrSharedTextUIElements()      throws -> [Element]?                { try getAttribute(.sharedTextElements) as? [Element] }
+    func getAttrSharedCharacterRange()      throws -> Range<String.Index>?      { try getAttribute(.sharedCharacteRange) as? Range<String.Index> }
+    func getAttrInsertionPointLineNumber()  throws -> Int?                      { try getAttribute(.insertionPointLineNumber) as? Int }
+    func getAttrMain()                      throws -> Bool?                     { try getAttribute(.isMain) as? Bool }
+    func getAttrMinimized()                 throws -> Bool?                     { try getAttribute(.isMinimized) as? Bool }
+    func getAttrCloseButton()               throws -> Element?                  { try getAttribute(.closeButton) as? Element }
+    func getAttrZoomButton()                throws -> Element?                  { try getAttribute(.zoomButton) as? Element }
+    func getAttrMinimizeButton()            throws -> Element?                  { try getAttribute(.minimizeButton) as? Element }
+    func getAttrToolbarButton()             throws -> Element?                  { try getAttribute(.toolbar) as? Element }
+    func getAttrFullScreenButton()          throws -> Element?                  { try getAttribute(.fullScreenButton) as? Element }
+    func getAttrProxy()                     throws -> Element?                  { try getAttribute(.proxy) as? Element }
+    func getAttrGrowArea()                  throws -> Element?                  { try getAttribute(.growArea) as? Element }
+    func getAttrModal()                     throws -> Bool?                     { try getAttribute(.isModal) as? Bool }
+    func getAttrDefaultButton()             throws -> Element?                  { try getAttribute(.defaultButton) as? Element }
+    func getAttrCancelButton()              throws -> Element?                  { try getAttribute(.cancelButton) as? Element }
+    func getAttrMenuItemCmdChar()           throws -> Bool?                     { try getAttribute(.menuItemCmdChar) as? Bool }
+    func getAttrMenuItemCmdVirtualKey()     throws -> Bool?                     { try getAttribute(.menuItemCmdVirtualKey) as? Bool }
+    func getAttrMenuItemCmdGlyph()          throws -> Bool?                     { try getAttribute(.menuItemCmdGlyph) as? Bool }
+    func getAttrMenuItemCmdModifiers()      throws -> Bool?                     { try getAttribute(.menuItemCmdModifiers) as? Bool }
+    func getAttrMenuItemMarkChar()          throws -> Bool?                     { try getAttribute(.menuItemMarkChar) as? Bool }
+    func getAttrMenuItemPrimaryUIElement()  throws -> Element?                  { try getAttribute(.menuItemPrimaryElement) as? Element }
+    func getAttrMenuBar()                   throws -> Element?                  { try getAttribute(.menuBar) as? Element }
+    func getAttrWindows()                   throws -> [Element]?                { try getAttribute(.windows) as? [Element] }
+    func getAttrFrontmost()                 throws -> Element?                  { try getAttribute(.frontmostWindow) as? Element }
+    func getAttrHidden()                    throws -> Bool?                     { try getAttribute(.hidden) as? Bool }
+    func getAttrMainWindow()                throws -> Element?                  { try getAttribute(.mainWindow) as? Element }
+    func getAttrFocusedWindow()             throws -> Element?                  { try getAttribute(.focusedWindow) as? Element }
+    func getAttrFocusedUIElement()          throws -> Element?                  { try getAttribute(.focusedElement) as? Element }
+    func getAttrExtrasMenuBar()             throws -> Element?                  { try getAttribute(.extrasMenuBar) as? Element }
+    func getAttrRows()                      throws -> [Element]?                { try getAttribute(.rows) as? [Element] }
+    func getAttrVisibleRows()               throws -> [Element]?                { try getAttribute(.visibleRows) as? [Element] }
+    func getAttrSelectedRows()              throws -> [Element]?                { try getAttribute(.selectedRows) as? [Element] }
+    func getAttrColumns()                   throws -> [Element]?                { try getAttribute(.columns) as? [Element] }
+    func getAttrVisibleColumns()            throws -> [Element]?                { try getAttribute(.visibleColumns) as? [Element] }
+    func getAttrSelectedColumns()           throws -> [Element]?                { try getAttribute(.selectedColumns) as? [Element] }
+    func getAttrSelectedCells()             throws -> [Element]?                { try getAttribute(.selectedCells) as? [Element] }
+    func getAttrSortDirection()             throws -> Int?                      { try getAttribute(.sortDirection) as? Int }
+    func getAttrColumnHeaderUIElements()    throws -> [Element]?                { try getAttribute(.columnHeaderElements) as? [Element] }
+    func getAttrIndex()                     throws -> Int?                      { try getAttribute(.index) as? Int }
+    func getAttrDisclosing()                throws -> Bool?                     { try getAttribute(.disclosing) as? Bool }
+    func getAttrDisclosedRows()             throws -> [Element]?                { try getAttribute(.disclosedRows) as? [Element] }
+    func getAttrDisclosedByRow()            throws -> [Element]?                { try getAttribute(.disclosedByRow) as? [Element] }
+    func getAttrHorizontalScrollBar()       throws -> Element?                  { try getAttribute(.horizontalScrollBar) as? Element }
+    func getAttrVerticalScrollBar()         throws -> Element?                  { try getAttribute(.verticalScrollBar) as? Element }
+    func getAttrOrientation()               throws -> String?                   { try getAttribute(.orientation) as? String }
+    func getAttrHeader()                    throws -> Element?                  { try getAttribute(.header) as? Element }
+    func getAttrEdited()                    throws -> Bool?                     { try getAttribute(.edited) as? Bool }
+    func getAttrTabs()                      throws -> [Element]?                { try getAttribute(.tabs) as? [Element] }
+    func getAttrOverflowButton()            throws -> Element?                  { try getAttribute(.overflowButton) as? Element }
+    func getAttrFilenameAttribute()         throws -> String?                   { try getAttribute(.fileName) as? String }
+    func getAttrExpanded()                  throws -> Element?                  { try getAttribute(.expanded) as? Element }
+    func getAttrSelected()                  throws -> Bool?                     { try getAttribute(.selected) as? Bool }
+    func getAttrSplitters()                 throws -> [Element]?                { try getAttribute(.splitters) as? [Element] }
+    func getAttrContents()                  throws -> Element?                  { try getAttribute(.contents) as? Element }
+    func getAttrNextContents()              throws -> Element?                  { try getAttribute(.nextContents) as? Element }
+    func getAttrPreviousContents()          throws -> Element?                  { try getAttribute(.previousContents) as? Element }
+    func getAttrDocument()                  throws -> Element?                  { try getAttribute(.document) as? Element }
+    func getAttrIncrementer()               throws -> Element?                  { try getAttribute(.incrementer) as? Element }
+    func getAttrDecrementButton()           throws -> Element?                  { try getAttribute(.decrementButton) as? Element }
+    func getAttrIncrementButton()           throws -> Element?                  { try getAttribute(.incrementButton) as? Element }
+    func getAttrColumnTitle()               throws -> String?                   { try getAttribute(.columnTitle) as? String }
+    func getAttrURL()                       throws -> URL?                      { try getAttribute(.url) as? URL }
+    func getAttrLabelValue()                throws -> String?                   { try getAttribute(.labelValue) as? String }
+    func getAttrShownMenuUIElement()        throws -> Element?                  { try getAttribute(.shownMenuElement) as? Element }
+    func getAttrFocusedApplication()        throws -> Element?                  { try getAttribute(.focusedApplication) as? Element }
+    func getAttrElementBusy()               throws -> Bool?                     { try getAttribute(.elementBusy) as? Bool }
+    func getAttrAlternateUIVisible()        throws -> Bool?                     { try getAttribute(.alternateUIVisible) as? Bool }
+    func getAttrIsApplicationRunning()      throws -> Bool?                     { try getAttribute(.isApplicationRunning) as? Bool }
+    func getAttrSearchButton()              throws -> Element?                  { try getAttribute(.searchButton) as? Element }
+    func getAttrClearButton()               throws -> Element?                  { try getAttribute(.clearButton) as? Element }
+    func getAttrWarningValue()              throws -> String?                   { try getAttribute(.warningValue) as? String }
+    func getAttrCriticalValue()             throws -> CGFloat?                  { try getAttribute(.criticalValue) as? CGFloat }
+}
