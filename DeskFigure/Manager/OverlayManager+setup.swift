@@ -94,7 +94,7 @@ internal extension OverlayManager {
         let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
-            options: .listenOnly, // we do not need to intercept mouse events rn i think
+            options: .defaultTap,
             eventsOfInterest: eventMask,
             callback: {
                 OverlayManager.shared.handleMouse(proxy: $0, type: $1, cgEvent: $2, userInfo: $3)
@@ -142,7 +142,7 @@ internal extension OverlayManager {
     ) -> Unmanaged<CGEvent>? {
         guard captureInput, let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
 
-        if event.type == .leftMouseDragged {
+        if event.type == .leftMouseDragged || event.type == .leftMouseDown {
             let dx = event.deltaX
             let dy = event.deltaY
             let delta = NSPoint(x: dx, y: -dy)
@@ -155,6 +155,7 @@ internal extension OverlayManager {
                 player.isGrabbed = true
                 player.frame.origin += delta
                 player.velocity = speed
+                return nil // eat the signal
             } else {
                 print("TRIED BUT FAILED TO GRAB!")
                 player.isGrabbed = false
