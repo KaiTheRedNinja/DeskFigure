@@ -66,8 +66,13 @@ extension OverlayManager {
             height: player.velocity.height
         )
 
-        // gravity does not apply during a climb
-        if !isClimbing {
+        // if any buttons are pressed, release the player from the mouse
+        if !keys.pressedKeys.intersection([.keyboardW, .keyboardA, .keyboardS, .keyboardD]).isEmpty {
+            player.isGrabbed = false
+        }
+
+        // gravity does not apply during a climb or during a grab
+        if !isClimbing && !player.isGrabbed {
             if player.velocity.height > 0 {
                 player.velocity.height -= gravityUp*dt
             } else {
@@ -75,8 +80,8 @@ extension OverlayManager {
             }
         }
 
-        // drag only applies when not controlling the player's horizontal motion, OR the acceleration is opposite the velocity
-        if keys.pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty || hAccel*player.velocity.width < 0 {
+        // drag only applies when not controlling the player's horizontal motion, OR the acceleration is opposite the velocity, AND not being dragged
+        if !player.isGrabbed, keys.pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty || hAccel*player.velocity.width < 0 {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(1e-6, player.velocity.width - deceleration*dt)
@@ -101,8 +106,8 @@ extension OverlayManager {
         }
 
         // if falling (or instructed to faze), update for a falling player
-        // note that the user cannot fall while climbing
-        if !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
+        // note that the user cannot fall while climbing or grabbed
+        if !player.isGrabbed, !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
             updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
         } else {
             player.frame = newFrame

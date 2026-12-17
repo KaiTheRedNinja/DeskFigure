@@ -145,7 +145,8 @@ internal extension OverlayManager {
         if event.type == .leftMouseDragged {
             let dx = event.deltaX
             let dy = event.deltaY
-            let delta = NSPoint(x: dx, y: dy)
+            let delta = NSPoint(x: dx, y: -dy)
+            let speed = NSSize(width: delta.x * 20, height: delta.y * 20)
             let currMouseLocation = NSEvent.mouseLocation
             let prevMouseLocation = currMouseLocation - delta
             // the mouse's previous location must intersect the player's current location
@@ -153,6 +154,7 @@ internal extension OverlayManager {
                 print("GRABBED!")
                 player.isGrabbed = true
                 player.frame.origin += delta
+                player.velocity = speed
             } else {
                 print("TRIED BUT FAILED TO GRAB!")
                 player.isGrabbed = false
