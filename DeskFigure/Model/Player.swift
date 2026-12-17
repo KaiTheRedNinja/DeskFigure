@@ -57,7 +57,9 @@ extension Player {
         }
 
         // body, arms, and legs
-        NSColor.red.setStroke()
+        let hue = OverlayManager.shared.playerHue
+        let stickmanColor = NSColor(hue: hue, saturation: 1, brightness: 1, alpha: 1.0)
+        stickmanColor.setStroke()
 
         // head
         let headRadius = (pose.headCenter - pose.shoulder).length()

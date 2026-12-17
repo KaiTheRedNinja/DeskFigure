@@ -27,12 +27,13 @@ extension OverlayManager {
             }
 
             if openPrefsIfFailed {
-                if access == false {
-                    print("Check failed, opening preferences")
-                    openWindow?(id: settingsId)
-                } else {
-                    print("Check succeeded, no need to open preferences")
-                }
+                openWindow?(id: settingsId)
+//                if access == false {
+//                    print("Check failed, opening preferences")
+//                    openWindow?(id: settingsId)
+//                } else {
+//                    print("Check succeeded, no need to open preferences")
+//                }
             }
         }
     }

@@ -16,9 +16,10 @@ import Input
 class OverlayManager {
     var accessGranted: Bool = false
     var showHitboxes: Bool {
-        didSet {
-            UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes")
-        }
+        didSet { UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes") }
+    }
+    var playerHue: CGFloat {
+        didSet { UserDefaults.standard.set(playerHue, forKey: "playerHue") }
     }
     var captureInput: Bool = false
 
@@ -57,6 +58,7 @@ class OverlayManager {
         self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)
 
         self.showHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
+        self.playerHue = UserDefaults.standard.double(forKey: "playerHue")
     }
 
     func setup() {

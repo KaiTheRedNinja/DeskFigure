@@ -16,6 +16,25 @@ struct PreferencesView: View {
             Text("You can access this screen from the \(Image(systemName: overlayManager.captureInput ? "figure.walk" : "figure.stand")) menu bar item")
             Toggle("Show Hitboxes", isOn: $overlayManager.showHitboxes)
 
+            Text("Color")
+            Slider(value: $overlayManager.playerHue, in: 0...1)
+                .accentColor(.clear)
+                .tint(.clear)
+                .foregroundStyle(.clear)
+                .background {
+                    LinearGradient(
+                        stops: (0..<10).map { index in
+                            let frac = CGFloat(index) / 10
+                            return Gradient.Stop(color: .init(hue: frac, saturation: 1, brightness: 1), location: frac)
+                        },
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .clipShape(Capsule())
+                    .padding(.vertical, 4)
+                }
+                .frame(width: 500)
+
             Spacer().frame(height: 50)
 
             Text("Controls")
@@ -72,4 +91,8 @@ struct PreferencesView: View {
             print("Screen \(index): \(screen.frame)")
         }
     }
+}
+
+#Preview {
+    PreferencesView(overlayManager: .shared)
 }
