@@ -8,12 +8,12 @@
 import Foundation
 import AppKit
 
-extension NSPoint {
-    static func + (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
+extension NSPoint: @retroactive AdditiveArithmetic {
+    public static func + (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
         NSPoint(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
     }
 
-    static func - (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
+    public static func - (lhs: NSPoint, rhs: NSPoint) -> NSPoint {
         NSPoint(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
     }
 

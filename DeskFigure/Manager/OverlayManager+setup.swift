@@ -64,9 +64,7 @@ internal extension OverlayManager {
 
     func startKeyboardListener() {
         if let keyEventTap { CGEvent.tapEnable(tap: keyEventTap, enable: false) }
-
         let eventMask: CGEventMask = (1 << CGEventType.keyDown.rawValue) + (1 << CGEventType.keyUp.rawValue)
-
         let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
@@ -75,22 +73,46 @@ internal extension OverlayManager {
             callback: {
                 // NOTE: because this is a c callback, we need to use this.
                 // its better than passing via userInfo anyway.
-                OverlayManager.shared.handleKeyDown(proxy: $0, type: $1, cgEvent: $2, userInfo: $3)
+                OverlayManager.shared.handleKeyPress(proxy: $0, type: $1, cgEvent: $2, userInfo: $3)
             },
             userInfo: nil
         )
-        if let tap {
-            self.keyEventTap = tap
-            let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-            CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
-            CGEvent.tapEnable(tap: tap, enable: true)
-            print("Tap activated")
-        } else {
+        guard let tap else {
             print("Could not activate tap")
+            return
         }
+        self.keyEventTap = tap
+        let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+        print("Tap activated")
     }
 
-    func handleKeyDown(
+    func startMouseListener() {
+        if let mouseEventTap { CGEvent.tapEnable(tap: mouseEventTap, enable: false) }
+        let eventMask: CGEventMask = (1 << CGEventType.leftMouseDown.rawValue) + (1 << CGEventType.leftMouseUp.rawValue) + (1 << CGEventType.leftMouseDragged.rawValue)
+        let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .headInsertEventTap,
+            options: .listenOnly, // we do not need to intercept mouse events rn i think
+            eventsOfInterest: eventMask,
+            callback: {
+                OverlayManager.shared.handleMouse(proxy: $0, type: $1, cgEvent: $2, userInfo: $3)
+            },
+            userInfo: nil
+        )
+        guard let tap else {
+            print("Could not activate tap")
+            return
+        }
+        self.mouseEventTap = tap
+        let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+        print("Tap activated")
+    }
+
+    func handleKeyPress(
         proxy: CGEventTapProxy,
         type: CGEventType,
         cgEvent: CGEvent,
@@ -98,8 +120,7 @@ internal extension OverlayManager {
     ) -> Unmanaged<CGEvent>? {
         guard captureInput, let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
 
-        if let cgEvent = event.cgEvent,
-           let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
+        if let keyCode = InputKeyCode(rawValue: cgEvent.getIntegerValueField(.keyboardEventKeycode)) {
             if keyCode == .keyboardEscape {
                 // esc = exit hijack mode
                 captureInput = false
@@ -111,6 +132,37 @@ internal extension OverlayManager {
             }
         }
         return nil
+    }
+
+    func handleMouse(
+        proxy: CGEventTapProxy,
+        type: CGEventType,
+        cgEvent: CGEvent,
+        userInfo: UnsafeMutableRawPointer?
+    ) -> Unmanaged<CGEvent>? {
+        guard captureInput, let event = NSEvent(cgEvent: cgEvent) else { return Unmanaged.passUnretained(cgEvent) }
+
+        if event.type == .leftMouseDragged {
+            let dx = event.deltaX
+            let dy = event.deltaY
+            let delta = NSPoint(x: dx, y: dy)
+            let currMouseLocation = NSEvent.mouseLocation
+            let prevMouseLocation = currMouseLocation - delta
+            // the mouse's previous location must intersect the player's current location
+            if player.frame.contains(prevMouseLocation) {
+                print("GRABBED!")
+                player.isGrabbed = true
+                player.frame.origin += delta
+            } else {
+                print("TRIED BUT FAILED TO GRAB!")
+                player.isGrabbed = false
+            }
+        } else {
+            print("NOT GRABBED!")
+            player.isGrabbed = false
+        }
+
+        return Unmanaged.passUnretained(cgEvent)
     }
 
     /// Creates one overlay per screen. We need one per screen because a window can only be in one screen at a time.

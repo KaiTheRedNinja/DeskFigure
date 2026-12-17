@@ -43,6 +43,7 @@ class OverlayManager {
     @ObservationIgnored var gameTimer: Timer?
     @ObservationIgnored var accessibilityTask: Task<Void, Never>?
     @ObservationIgnored var keyEventTap: CFMachPort?
+    @ObservationIgnored var mouseEventTap: CFMachPort?
 
     @ObservationIgnored var lastAccessibilityUpdates: [Date] = [] // the dates that the last 10 accessibility updates started
     @ObservationIgnored var totalAccessibilityUpdates: Int = 0
@@ -70,6 +71,7 @@ class OverlayManager {
         print("Access granted! Starting everything up...")
         startGameTimer()
         startKeyboardListener()
+        startMouseListener()
         createOverlays()
         captureInput = true
     }

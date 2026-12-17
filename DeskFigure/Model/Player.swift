@@ -12,6 +12,7 @@ struct Player: Hashable, @MainActor Renderable {
     var velocity: NSSize
     var isGrounded: Bool = true
     var isClimbing: Bool = false
+    var isGrabbed: Bool = false
     var pose: StickmanPose
 
     var searchRegion: NSRect {

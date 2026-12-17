@@ -49,6 +49,10 @@ extension Element {
                 // append the matching nodes
                 apps.append(.init(appPID: appPID, appElement: appElement, windows: matchingNodes))
             } catch {
+                if let error = error as? ElementError, error == ElementError.timeout {
+                    // ignore timeout errors, they are actually permission errors
+                    continue
+                }
                 print("Could not get elements for \(appPID) - \(error)")
             }
         }
