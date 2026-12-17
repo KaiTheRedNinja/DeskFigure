@@ -22,33 +22,35 @@ extension OverlayManager {
         totalAccessibilityUpdates += 1
         lastAccessibilityUpdates.append(.now)
 
+        let playerFrames = players.compactMap { $0.enabled ? $0.player.frame : nil }
         if totalAccessibilityUpdates % 100 == 0 { // do a full-screen update every 100 local updates (about once every 5s)
             Task {
                 defer { accessibilityTask = nil }
                 print("Started full screen update")
-                var intersectingScreens = NSScreen.screens.filter { player.frame.intersects($0.frame) }
+                var intersectingScreens = NSScreen.screens.filter { screen in
+                    playerFrames.contains { $0.intersects(screen.frame) }
+                }
+                // fallback to main screen
                 if intersectingScreens.isEmpty, let main = NSScreen.main {
                     intersectingScreens = [main]
                 }
-                for screen in intersectingScreens {
-                    // if the player is currently inside that screen, do a full screen update
-                    print("Full screen update!")
-                    await getAccessibilityObstacles(intersecting: NSScreen.screenToAccessibility(rect: screen.frame))
-                }
+                // perform the update on all screens
+                print("Full screen update!")
+                await getAccessibilityObstacles(intersecting: intersectingScreens.map { NSScreen.screenToAccessibility(rect: $0.frame) })
                 print("Done with full screen update")
             }
         } else {
             accessibilityTask = Task {
                 defer { accessibilityTask = nil }
-                await getAccessibilityObstacles(intersecting: NSScreen.screenToAccessibility(rect: player.searchRegion))
+                await getAccessibilityObstacles(intersecting: playerFrames.map { NSScreen.screenToAccessibility(rect: $0) })
             }
         }
     }
 
     /// Displays rectangles derived from elements intersecting a given target
     @ElementActor
-    func getAccessibilityObstacles(intersecting target: NSRect) {
-        let accessibilityWindows = getWindows(intersecting: target)
+    func getAccessibilityObstacles(intersecting targets: [NSRect]) {
+        let accessibilityWindows = getWindows(intersecting: targets)
 
         // add the rects in each window to an array of rects
         var elementRects: [ElementObstacle] = []
@@ -95,7 +97,7 @@ extension OverlayManager {
         // convert back to screen coordinates
         let screenObstacles = NSScreen.screens.map { ScreenObstacle(frame: $0.frame) }
         let finalElements = elementRects.map { ElementObstacle(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
-        let targetInScreenSpace = NSScreen.screenToAccessibility(rect: target)
+        let targetsInScreenSpace = targets.map { NSScreen.screenToAccessibility(rect: $0) }
 
         Task { @MainActor in
             // for each obstacle, remove any that are accessibility elements and intersect the target rect
@@ -104,8 +106,8 @@ extension OverlayManager {
                 // (we add back screen obstacles later)
                 guard var elementObstacle = obstacle as? ElementObstacle else { return nil }
 
-                if elementObstacle.frame.intersects(targetInScreenSpace) {
-                    return nil // intersects the target rect, its stale
+                if targetsInScreenSpace.contains(where: { elementObstacle.frame.intersects($0) }) {
+                    return nil // intersects one of the target rects, its stale
                 } else {
                     elementObstacle.isFresh = false // no longer fresh
                     return elementObstacle          // but still valid
@@ -124,7 +126,7 @@ extension OverlayManager {
     }
 
     @ElementActor
-    private func getWindows(intersecting target: NSRect) -> [ElementNode] {
+    private func getWindows(intersecting targets: [NSRect]) -> [ElementNode] {
         // Determine the order of windows using CGWindow
         let options = CGWindowListOption(arrayLiteral: .optionAll)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
@@ -145,7 +147,7 @@ extension OverlayManager {
         for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
 
         // determine the windows using the accessibility API
-        let elements = Element.allElementsIntersecting(rect: target)
+        let elements = Element.allElementsIntersecting(rects: targets)
         var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
         for app in elements.apps {
             do {

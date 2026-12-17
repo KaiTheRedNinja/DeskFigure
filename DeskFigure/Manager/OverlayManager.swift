@@ -18,9 +18,6 @@ class OverlayManager {
     var showHitboxes: Bool {
         didSet { UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes") }
     }
-    var playerHue: CGFloat {
-        didSet { UserDefaults.standard.set(playerHue, forKey: "playerHue") }
-    }
     var captureInput: Bool = false
 
     var showBorder: Bool {
@@ -28,15 +25,9 @@ class OverlayManager {
         captureInput && !keys.pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD, .keyboardSpace])
     }
 
-    @ObservationIgnored var obstacles: [Obstacle] = []
-    @ObservationIgnored var player: Player = .zero
-    @ObservationIgnored var playerAnimator: ProceduralStickmanAnimator = .init(
-        upperArmLength: 8.0,
-        lowerArmLength: 8.0,
-        upperLegLength: 10.0,
-        lowerLegLength: 10.0
-    )
-    @ObservationIgnored var keys: KeyHolder = .init()
+    var obstacles: [Obstacle] = []
+    var players: [PlayerHolder] = []
+    var keys: KeyHolder = .init()
     @ObservationIgnored var windows: [OverlayWindow] = []
 
     @ObservationIgnored var checkTimer: Timer?
@@ -56,10 +47,9 @@ class OverlayManager {
         self.accessGranted = false
         self.windows = []
         self.obstacles = []
-        self.player = .init(frame: .init(origin: .zero, size: .init(width: 30, height: 50)), velocity: .zero, pose: .zero)
+        self.players = [.red, .blue]
 
         self.showHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
-        self.playerHue = UserDefaults.standard.double(forKey: "playerHue")
     }
 
     func setup() {
@@ -89,10 +79,12 @@ class OverlayManager {
                 renderedRects += obstacles
             }
 
-            if player.frame.intersects(window.frame) {
-                renderedRects.append(player)
-                if showHitboxes {
-                    renderedRects.append(ArbitraryRect(frame: player.searchRegion, renderColor: .purple))
+            for playerHolder in players where playerHolder.enabled {
+                if playerHolder.player.frame.intersects(window.frame) {
+                    renderedRects.append(playerHolder.player)
+                    if showHitboxes {
+                        renderedRects.append(ArbitraryRect(frame: playerHolder.player.searchRegion, renderColor: .purple))
+                    }
                 }
             }
 
@@ -147,5 +139,81 @@ struct KeyHolder: Hashable {
     mutating func markKeyAsHandled(_ code: InputKeyCode) {
         guard isKeyDown(code) else { return }
         handledKeys.insert(code)
+    }
+}
+
+struct PlayerHolder: Identifiable, Hashable {
+    var id: ID
+    var player: Player
+    var controls: ControlSet
+    var enabled: Bool
+    var animator: ProceduralStickmanAnimator = .init(
+        upperArmLength: 8.0,
+        lowerArmLength: 8.0,
+        upperLegLength: 10.0,
+        lowerLegLength: 10.0
+    )
+
+    enum ID: String {
+        case red
+        case blue
+    }
+
+    struct ControlSet: Hashable {
+        var left: InputKeyCode
+        var right: InputKeyCode
+        var jump: InputKeyCode
+        var fall: InputKeyCode
+        var press: InputKeyCode
+
+        var keys: Set<InputKeyCode> {
+            [left, right, jump, fall, press]
+        }
+    }
+
+    init(id: ID, player: Player, controls: ControlSet, enabled: Bool) {
+        self.id = id
+        self.player = player
+        self.controls = controls
+        self.enabled = enabled
+    }
+
+    static let red: PlayerHolder = .init(
+        id: .red,
+        player: .init(
+            frame: .init(origin: .init(x: 0, y: 0), size: .init(width: 30, height: 50)),
+            velocity: .zero,
+            pose: .zero,
+            color: .red
+        ),
+        controls: .init(left: .keyboardA, right: .keyboardD, jump: .keyboardW, fall: .keyboardS, press: .keyboardX),
+        enabled: true
+    )
+
+    static let blue: PlayerHolder = .init(
+        id: .blue,
+        player: .init(
+            frame: .init(origin: .init(x: 40, y: 0), size: .init(width: 30, height: 50)),
+            velocity: .zero,
+            pose: .zero,
+            color: .blue
+        ),
+        controls: .init(left: .keyboardK, right: .keyboardSemiColonAndColon, jump: .keyboardO, fall: .keyboardL, press: .keyboardPeriodAndRightAngle),
+        enabled: true
+    )
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(player)
+        hasher.combine(controls)
+        hasher.combine(enabled)
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.player == rhs.player &&
+        lhs.controls == rhs.controls &&
+        lhs.enabled == rhs.enabled &&
+        lhs.animator === rhs.animator
     }
 }

@@ -43,7 +43,7 @@ DeskFigure does not record, store, or transmit any of your data and can run enti
   - [x] Menu bar app instead of window-based app
   - [x] Stickman able to click stuff
   - [x] Interacting with apps other than Finder
-  - [ ] Change colour of stickman
+  - [x] Change colour of stickman
   - [ ] Multiple stickmen?
 
 ## Credits

@@ -59,7 +59,13 @@ internal extension OverlayManager {
     }
 
     @objc func tick() {
-        updatePlayerMovement(dt: 1/60)
+        for (index, playerHolder) in self.players.enumerated() where playerHolder.enabled {
+            var copy = playerHolder
+            updatePlayerMovement(dt: 1/60, playerHolder: &copy)
+            players[index] = copy
+
+            updateAccessibilityObstacles(dt: 1/60)
+        }
     }
 
     func startKeyboardListener() {
@@ -149,20 +155,28 @@ internal extension OverlayManager {
             let speed = NSSize(width: delta.x * 20, height: delta.y * 20)
             let currMouseLocation = NSEvent.mouseLocation
             let prevMouseLocation = currMouseLocation - delta
-            // the mouse's previous location must intersect the player's current location
-            if player.frame.contains(prevMouseLocation) {
-                print("GRABBED!")
-                player.isGrabbed = true
-                player.frame.origin += delta
-                player.velocity = speed
-                return nil // eat the signal
-            } else {
-                print("TRIED BUT FAILED TO GRAB!")
-                player.isGrabbed = false
+            // the mouse's previous location must intersect a player's current location
+            var grabbed = false
+            for (index, playerHolder) in self.players.enumerated() {
+                var player = playerHolder.player
+                if player.frame.contains(prevMouseLocation) {
+                    print("GRABBED!")
+                    player.isGrabbed = true
+                    player.frame.origin += delta
+                    player.velocity = speed
+                    grabbed = true
+                } else {
+                    print("TRIED BUT FAILED TO GRAB!")
+                    player.isGrabbed = false
+                }
+                players[index].player = player
             }
+            if grabbed { return nil } // eat the signal
         } else {
             print("NOT GRABBED!")
-            player.isGrabbed = false
+            for index in self.players.indices {
+                players[index].player.isGrabbed = false
+            }
         }
 
         return Unmanaged.passUnretained(cgEvent)

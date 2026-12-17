@@ -14,6 +14,25 @@ struct Player: Hashable, @MainActor Renderable {
     var isClimbing: Bool = false
     var isGrabbed: Bool = false
     var pose: StickmanPose
+    var color: NSColor = .red
+
+    init(
+        frame: NSRect,
+        velocity: NSSize,
+        isGrounded: Bool = false,
+        isClimbing: Bool = false,
+        isGrabbed: Bool = false,
+        pose: StickmanPose,
+        color: NSColor
+    ) {
+        self.frame = frame
+        self.velocity = velocity
+        self.isGrounded = isGrounded
+        self.isClimbing = isClimbing
+        self.isGrabbed = isGrabbed
+        self.pose = pose
+        self.color = color
+    }
 
     var searchRegion: NSRect {
         let lhsSearch = frame.width * (velocity.width < 0 ? 5 : 1)
@@ -24,7 +43,7 @@ struct Player: Hashable, @MainActor Renderable {
         return NSRect(center: frame.center, xNeg: lhsSearch, xPos: rhsSearch, yNeg: btmSearch, yPos: topSearch)
     }
 
-    static let zero = Player(frame: .zero, velocity: .zero, pose: .zero)
+    static let zero = Player(frame: .zero, velocity: .zero, pose: .zero, color: .purple)
 
     func offsettingPosition(by offset: CGSize) -> Player {
         let offsetVec = NSPoint(x: offset.width, y: offset.height)
@@ -42,7 +61,7 @@ struct Player: Hashable, @MainActor Renderable {
             rightKnee: pose.rightKnee + offsetVec,
             rightFoot: pose.rightFoot + offsetVec
         )
-        return Player(frame: newFrame, velocity: velocity, isGrounded: isGrounded, isClimbing: isClimbing, pose: newPose)
+        return Player(frame: newFrame, velocity: velocity, isGrounded: isGrounded, isClimbing: isClimbing, pose: newPose, color: color)
     }
 }
 
@@ -58,9 +77,7 @@ extension Player {
         }
 
         // body, arms, and legs
-        let hue = OverlayManager.shared.playerHue
-        let stickmanColor = NSColor(hue: hue, saturation: 1, brightness: 1, alpha: 1.0)
-        stickmanColor.setStroke()
+        self.color.setStroke()
 
         // head
         let headRadius = (pose.headCenter - pose.shoulder).length()

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Input
 import Element
 
 let horizontalAcceleration: CGFloat = 5000
@@ -20,21 +19,21 @@ let snapTolerance: CGFloat = 10
 
 extension OverlayManager {
     /// Updates player movement
-    func updatePlayerMovement(dt: TimeInterval) {
+    func updatePlayerMovement(dt: TimeInterval, playerHolder: inout PlayerHolder) {
         //        print("Currently pressed buttons: \(pressedKeys)")
+        var player = playerHolder.player
 
         defer {
-            player.pose = playerAnimator.update(
+            player.pose = playerHolder.animator.update(
                 bounds: player.frame,
                 velocity: .init(x: player.velocity.width, y: player.velocity.height),
                 isGrounded: player.isGrounded,
                 isClimbing: player.isClimbing,
                 deltaTime: dt
             )
+            playerHolder.player = player
             updateRects()
         }
-
-        updateAccessibilityObstacles(dt: dt)
 
         // 1. Apply player input
         // 2. Apply jump impulse and gravity
@@ -48,9 +47,9 @@ extension OverlayManager {
 
         // Player input and jump impulse
         var hAccel: CGFloat = 0
-        if keys.isKeyDown(.keyboardA) { hAccel -= horizontalAcceleration*dt }
-        if keys.isKeyDown(.keyboardD) { hAccel += horizontalAcceleration*dt }
-        if keys.isKeyDown(.keyboardW) {
+        if keys.isKeyDown(playerHolder.controls.left) { hAccel -= horizontalAcceleration*dt }
+        if keys.isKeyDown(playerHolder.controls.right) { hAccel += horizontalAcceleration*dt }
+        if keys.isKeyDown(playerHolder.controls.jump) {
             if isInClimbablePosition(oldFrame: player.frame) {
                 player.velocity.height = climbVelocity
                 isClimbing = true
@@ -59,15 +58,15 @@ extension OverlayManager {
                 player.isGrounded = false
             }
         }
-        let fazeThroughGround = keys.isKeyDown(.keyboardS)
-        let openUnderneath = keys.wasKeyJustPressed(.keyboardSpace)
+        let fazeThroughGround = keys.isKeyDown(playerHolder.controls.fall)
+        let openUnderneath = keys.wasKeyJustPressed(playerHolder.controls.press)
         player.velocity = .init( // cap horizontal velocity
             width: clip(min: -maxHorizontalVelocity, player.velocity.width + hAccel, max: maxHorizontalVelocity),
             height: player.velocity.height
         )
 
         // if any buttons are pressed, release the player from the mouse
-        if !keys.pressedKeys.intersection([.keyboardW, .keyboardA, .keyboardS, .keyboardD]).isEmpty {
+        if !keys.pressedKeys.intersection(playerHolder.controls.keys).isEmpty {
             player.isGrabbed = false
         }
 
@@ -81,7 +80,9 @@ extension OverlayManager {
         }
 
         // drag only applies when not controlling the player's horizontal motion, OR the acceleration is opposite the velocity, AND not being dragged
-        if !player.isGrabbed, keys.pressedKeys.intersection([.keyboardA, .keyboardD]).isEmpty || hAccel*player.velocity.width < 0 {
+        if !player.isGrabbed,
+           keys.pressedKeys.intersection([playerHolder.controls.left, playerHolder.controls.right]).isEmpty ||
+           hAccel*player.velocity.width < 0 {
             if player.velocity.width > 0 {
                 // player moving to the right, decelerate to the left
                 player.velocity.width = max(1e-6, player.velocity.width - deceleration*dt)
@@ -108,7 +109,7 @@ extension OverlayManager {
         // if falling (or instructed to faze), update for a falling player
         // note that the user cannot fall while climbing or grabbed
         if !player.isGrabbed, !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
-            updateFallingPlayer(newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
+            updateFallingPlayer(player: &player, newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
         } else {
             player.frame = newFrame
         }
@@ -202,7 +203,7 @@ extension OverlayManager {
         return nil // no collision
     }
 
-    func updateFallingPlayer(newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
+    func updateFallingPlayer(player: inout Player, newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
         // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
         let smearRect = NSRect(
             minX: min(newFrame.minX, oldFrame.minX),
