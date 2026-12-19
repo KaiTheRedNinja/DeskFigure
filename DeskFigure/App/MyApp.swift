@@ -17,8 +17,10 @@ let settingsId = "settings"
         } label: {
             Image(systemName: overlayManager.captureInput ? "figure.walk" : "figure.stand")
                 .onAppear {
-                    overlayManager.openWindow = openWindow
-                    overlayManager.setup()
+                    #if !targetEnvironment(simulator)
+                        overlayManager.openWindow = openWindow
+                        overlayManager.setup()
+                    #endif
                 }
         }
     }

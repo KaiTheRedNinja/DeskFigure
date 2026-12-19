@@ -12,23 +12,33 @@ struct KeyView: View {
     var key: InputKeyCode
 
     var body: some View {
-        key.primaryGlyph
-            .font(.title2)
-            .minimumScaleFactor(0.1)
-            .frame(width: 40, height: 40)
-            .overlay(alignment: .topTrailing) {
-                if let secondaryGlyph = key.secondaryGlyph {
-                    secondaryGlyph
-                        .font(.body)
-                        .padding(10)
-                }
+        VStack {
+            if let secondaryGlyph = key.secondaryGlyph {
+                secondaryGlyph
             }
-            .foregroundStyle(.white)
-            .background {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(.black)
-                    .shadow(radius: 10)
-            }
+
+            key.primaryGlyph
+        }
+        .font(.title2)
+        .minimumScaleFactor(0.1)
+        .padding(4)
+        .frame(width: 40, height: 40)
+        .overlay(alignment: .topTrailing) {
+
+        }
+        .foregroundStyle(.white)
+        .background {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(.black)
+                .shadow(radius: 10)
+        }
+    }
+}
+
+#Preview {
+    HStack {
+        KeyView(key: .keyboardW)
+        KeyView(key: .keyboard5AndPercent)
     }
 }
 
@@ -74,7 +84,7 @@ extension InputKeyCode {
         case .keyboard9AndLeftParen: Text("9")
         case .keyboard0AndRightParen: Text("0")
         case .keyboardReturn: Text(Image(systemName: "return"))
-        case .keyboardEscape: Text(Image(systemName: "escape"))
+        case .keyboardEscape: Text("esc")
         case .keyboardBackDelete: Text(Image(systemName: "delete.backward"))
         case .keyboardTab: Text(Image(systemName: "arrow.forward.to.line"))
         case .keyboardSpace: Text(Image(systemName: "space"))
@@ -175,7 +185,19 @@ extension InputKeyCode {
         case .keypad8AndUpArrow: InputKeyCode.keyboardUpArrow.primaryGlyph
         case .keypad9AndPageUp: InputKeyCode.keyboardPageUp.primaryGlyph
         case .keypadDecimalAndDelete: InputKeyCode.keyboardDelete.primaryGlyph
-        default: nil
+        case .unidentified, .keyboardCapsLock, .keyboardA, .keyboardB, .keyboardC, .keyboardD,
+             .keyboardE, .keyboardF, .keyboardG, .keyboardH, .keyboardI, .keyboardJ, .keyboardK,
+             .keyboardL, .keyboardM, .keyboardN, .keyboardO, .keyboardP, .keyboardQ, .keyboardR,
+             .keyboardS, .keyboardT, .keyboardU, .keyboardV, .keyboardW, .keyboardX, .keyboardY,
+             .keyboardZ, .keyboardReturn, .keyboardEscape, .keyboardBackDelete, .keyboardTab,
+             .keyboardSpace, .keyboardF1, .keyboardF2, .keyboardF3, .keyboardF4, .keyboardF5,
+             .keyboardF6, .keyboardF7, .keyboardF8, .keyboardF9, .keyboardF10, .keyboardF11,
+             .keyboardF12, .keyboardHome, .keyboardPageUp, .keyboardDelete, .keyboardEnd,
+             .keyboardPageDown, .keyboardLeftArrow, .keyboardRightArrow, .keyboardDownArrow,
+             .keyboardUpArrow, .keypadNumLock, .keypadDivide, .keypadMultiply, .keypadSubtract,
+             .keypadAdd, .keypadEnter, .keypad5, .keypad0, .keypadEquals, .keyboardF13, .keyboardF14,
+             .keyboardF15, .keyboardF16, .keyboardF17, .keyboardF18, .keyboardF19, .keyboardF20,
+             .keyboardVolumeUp, .keyboardVolumeDown, .keyboardVolumeMute, .keyboardHelp: nil
         }
     }
 }
