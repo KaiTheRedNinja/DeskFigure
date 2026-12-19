@@ -109,7 +109,13 @@ extension OverlayManager {
         // if falling (or instructed to faze), update for a falling player
         // note that the user cannot fall while climbing or grabbed
         if !player.isGrabbed, !isClimbing, (player.velocity.height <= 0) || (player.isGrounded && fazeThroughGround) {
-            updateFallingPlayer(player: &player, newFrame: newFrame, oldFrame: oldFrame, fazeThroughGround: fazeThroughGround)
+            updateFallingPlayer(
+                player: &player,
+                playerID: playerHolder.id,
+                newFrame: newFrame,
+                oldFrame: oldFrame,
+                fazeThroughGround: fazeThroughGround
+            )
         } else {
             player.frame = newFrame
         }
@@ -203,7 +209,7 @@ extension OverlayManager {
         return nil // no collision
     }
 
-    func updateFallingPlayer(player: inout Player, newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
+    func updateFallingPlayer(player: inout Player, playerID: PlayerHolder.ID, newFrame: NSRect, oldFrame: NSRect, fazeThroughGround: Bool) {
         // player is moving down. Check the "smear frame", which is the area covered by the bottom of the player
         let smearRect = NSRect(
             minX: min(newFrame.minX, oldFrame.minX),
@@ -216,7 +222,8 @@ extension OverlayManager {
             highestIntersectingYLevel = 0 // ensure it doesn't fall below the ground
         }
         if !fazeThroughGround {
-            for obstacle in obstacles where obstacle.frame.intersects(smearRect) {
+            let allObstacles = obstacles + players.compactMap { $0.id != playerID ? $0.player : nil }
+            for obstacle in allObstacles where obstacle.frame.intersects(smearRect) {
                 // the obstacle intersects! Determine if the floor is squeezed between the two layers
                 let floorYLevels = [obstacle.frame.maxY, obstacle.frame.minY]
                 for floorYLevel in floorYLevels where

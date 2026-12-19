@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Player: Hashable, @MainActor Renderable {
+struct Player: Hashable, @MainActor Renderable, Obstacle {
     var frame: NSRect
     var velocity: NSSize
     var isGrounded: Bool = true
@@ -15,6 +15,9 @@ struct Player: Hashable, @MainActor Renderable {
     var isGrabbed: Bool = false
     var pose: StickmanPose
     var color: NSColor = .red
+
+    var solidSides: Bool { false }
+    var renderColor: NSColor { .clear }
 
     init(
         frame: NSRect,
