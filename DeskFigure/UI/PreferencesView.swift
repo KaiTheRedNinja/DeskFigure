@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Input
 
 struct PreferencesView: View {
     @State var overlayManager: OverlayManager
@@ -36,45 +37,40 @@ struct PreferencesView: View {
                 HStack {
                     VStack {
                         Text("Deactivate")
-                        keyView(letter: "esc")
+                        KeyView(key: .keyboardEscape)
                     }
 
                     Spacer().frame(width: 30)
 
-                    VStack {
-                        HStack(alignment: .bottom) {
-                            Text("Left")
-
+                    HStack {
+                        ForEach(overlayManager.players) { player in
                             VStack {
-                                Text("Jump/Climb")
-                                keyView(letter: "W")
-                                HStack {
-                                    keyView(letter: "A")
-                                    keyView(letter: "S")
-                                    keyView(letter: "D")
+                                HStack(alignment: .bottom) {
+                                    Text("Left")
+
+                                    VStack {
+                                        Text("Jump/Climb")
+                                        KeyView(key: player.controls.jump)
+                                        HStack {
+                                            KeyView(key: player.controls.left)
+                                            KeyView(key: player.controls.fall)
+                                            KeyView(key: player.controls.right)
+                                        }
+                                    }
+
+                                    Text("Right")
                                 }
+
+                                Text("Fall")
+
+                                KeyView(key: player.controls.press)
+                                Text("Press")
                             }
-
-                            Text("Right")
                         }
-
-                        Text("Fall")
                     }
                 }
             }
         }
-    }
-
-    func keyView(letter: String) -> some View {
-        Text(letter)
-            .font(.title2)
-            .minimumScaleFactor(0.1)
-            .frame(width: 30, height: 30)
-            .background {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(.gray)
-                    .shadow(radius: 10)
-            }
     }
 
     func checkScreenPositions() {
