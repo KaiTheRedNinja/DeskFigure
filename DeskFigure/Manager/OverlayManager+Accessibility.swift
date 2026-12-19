@@ -136,7 +136,10 @@ extension OverlayManager {
 //            ? $0["kCGWindowNumber"] as? CGWindowID
 //            : nil
 //        }.reversed()
-        let visibleWindows = infoList.filter { $0["kCGWindowIsOnscreen"] as? Bool == true }.reversed()
+        let visibleWindows = infoList.filter {
+            $0["kCGWindowIsOnscreen"] as? Bool == true &&
+            $0["kCGWindowLayer"] as? Int ?? 0 <= 100 // idk what number to put here, it just needs to be less than 2147483628 = 2^31-20
+        }.reversed()
         let visibleWindowPIDs = Set(visibleWindows.compactMap { $0["kCGWindowOwnerPID"] as? pid_t })
         let visibleWindowIDs = visibleWindows.compactMap { $0["kCGWindowNumber"] as? CGWindowID }
 
@@ -150,7 +153,7 @@ extension OverlayManager {
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
-                guard appName != "DeskFigure" else { continue } // ignore our own window
+//                guard appName != "DeskFigure" else { continue } // ignore our own window
                 for window in app.windows {
                     guard let windowId = try? window.element.getWindowID() else {
                         continue

@@ -23,9 +23,6 @@ struct KeyView: View {
         .minimumScaleFactor(0.1)
         .padding(4)
         .frame(width: 40, height: 40)
-        .overlay(alignment: .topTrailing) {
-
-        }
         .foregroundStyle(.white)
         .background {
             RoundedRectangle(cornerRadius: 10)
