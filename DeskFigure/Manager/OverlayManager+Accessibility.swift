@@ -136,18 +136,16 @@ extension OverlayManager {
 //            ? $0["kCGWindowNumber"] as? CGWindowID
 //            : nil
 //        }.reversed()
-        let visibleWindowIDs = infoList.compactMap {
-            ($0["kCGWindowIsOnscreen"] as? Bool == true)
-            ? $0["kCGWindowNumber"] as? CGWindowID
-            : nil
-        }.reversed()
+        let visibleWindows = infoList.filter { $0["kCGWindowIsOnscreen"] as? Bool == true }.reversed()
+        let visibleWindowPIDs = Set(visibleWindows.compactMap { $0["kCGWindowOwnerPID"] as? pid_t })
+        let visibleWindowIDs = visibleWindows.compactMap { $0["kCGWindowNumber"] as? CGWindowID }
 
         // back first, front last
         var windowOrderForID: [CGWindowID: Int] = [:]
         for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
 
         // determine the windows using the accessibility API
-        let elements = Element.allElementsIntersecting(rects: targets)
+        let elements = Element.allElementsIntersecting(rects: targets, pids: visibleWindowPIDs)
         var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
         for app in elements.apps {
             do {
