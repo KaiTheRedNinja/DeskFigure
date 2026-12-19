@@ -71,6 +71,7 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
 extension Player {
     @MainActor
     func drawInParent() {
+        // draw bounds if needed
         if OverlayManager.shared.showHitboxes {
             // bounds
             NSColor.blue.setStroke()
@@ -79,8 +80,16 @@ extension Player {
             rectangle.stroke()
         }
 
-        // body, arms, and legs
-        self.color.setStroke()
+        // set the colour for the body
+        if OverlayManager.shared.captureInput {
+            self.color.setStroke()
+        } else {
+            var h: CGFloat = 0
+            var s: CGFloat = 0
+            var v: CGFloat = 0
+            self.color.getHue(&h, saturation: &s, brightness: &v, alpha: nil)
+            NSColor(hue: h, saturation: s*0.5, brightness: v*0.5, alpha: 1).setStroke() // desaturate when not active
+        }
 
         // head
         let headRadius = (pose.headCenter - pose.shoulder).length()
