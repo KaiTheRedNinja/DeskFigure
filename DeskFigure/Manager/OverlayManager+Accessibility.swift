@@ -92,12 +92,15 @@ extension OverlayManager {
                 print("Errors getting window: \(error)")
             }
         }
+        // remove element rects that do not intersect with the targets
+        elementRects = elementRects.filter { elem in targets.contains(where: { elem.frame.intersects($0) }) }
         //        print("------<END>------")
 
         // convert back to screen coordinates
         let screenObstacles = NSScreen.screens.map { ScreenObstacle(frame: $0.frame) }
         let finalElements = elementRects.map { ElementObstacle(frame: NSScreen.screenToAccessibility(rect: $0.frame), element: $0.element) }
         let targetsInScreenSpace = targets.map { NSScreen.screenToAccessibility(rect: $0) }
+//        let finalWindows = windowRects
 
         Task { @MainActor in
             // for each obstacle, remove any that are accessibility elements and intersect the target rect
@@ -137,8 +140,8 @@ extension OverlayManager {
 //            : nil
 //        }.reversed()
         let visibleWindows = infoList.filter {
-            $0["kCGWindowIsOnscreen"] as? Bool == true &&
-            $0["kCGWindowLayer"] as? Int ?? 0 <= 100 // idk what number to put here, it just needs to be less than 2147483628 = 2^31-20
+            ($0["kCGWindowIsOnscreen"] as? Bool == true) &&
+            ($0["kCGWindowLayer"] as? Int ?? 0 <= 0) // idk what number to put here, it just needs to be less than 2147483628 = 2^31-20
         }.reversed()
         let visibleWindowPIDs = Set(visibleWindows.compactMap { $0["kCGWindowOwnerPID"] as? pid_t })
         let visibleWindowIDs = visibleWindows.compactMap { $0["kCGWindowNumber"] as? CGWindowID }

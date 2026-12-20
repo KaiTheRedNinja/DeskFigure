@@ -59,12 +59,16 @@ internal extension OverlayManager {
     }
 
     @objc func tick() {
+        let now = Date.now
+        let dt = if let lastFrame { now.timeIntervalSince(lastFrame) } else { 1.0/60 }
+        lastFrame = now
+
         for (index, playerHolder) in self.players.enumerated() where playerHolder.enabled {
             var copy = playerHolder
-            updatePlayerMovement(dt: 1/60, playerHolder: &copy)
+            updatePlayerMovement(dt: dt, playerHolder: &copy)
             players[index] = copy
 
-            updateAccessibilityObstacles(dt: 1/60)
+            updateAccessibilityObstacles(dt: dt)
         }
     }
 

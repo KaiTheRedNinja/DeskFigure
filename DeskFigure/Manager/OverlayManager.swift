@@ -32,6 +32,7 @@ class OverlayManager {
 
     @ObservationIgnored var checkTimer: Timer?
     @ObservationIgnored var gameTimer: Timer?
+    @ObservationIgnored var lastFrame: Date?
     @ObservationIgnored var accessibilityTask: Task<Void, Never>?
     @ObservationIgnored var keyEventTap: CFMachPort?
     @ObservationIgnored var mouseEventTap: CFMachPort?

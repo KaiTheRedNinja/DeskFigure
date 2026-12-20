@@ -36,9 +36,28 @@ protocol RectangleRenderable: Renderable {
     var renderColor: NSColor { get }
 }
 
-struct ArbitraryRect: RectangleRenderable {
+struct ArbitraryRect: RectangleRenderable, Obstacle {
     var frame: NSRect
+    var fill: Bool = false
+    var solidSides: Bool { false }
     var renderColor: NSColor
+
+    func drawInParent() {
+        renderColor.setStroke()
+        renderColor.setFill()
+        let rectangle = NSBezierPath(rect: frame)
+        rectangle.lineWidth = 1
+        rectangle.stroke()
+        if fill {
+            rectangle.fill()
+        }
+
+        let text = NSString(string: "\(frame)")
+        let textFontAttributes = [
+            NSAttributedString.Key.foregroundColor: renderColor
+        ]
+        text.draw(at: frame.origin, withAttributes: textFontAttributes)
+    }
 }
 
 extension RectangleRenderable {
