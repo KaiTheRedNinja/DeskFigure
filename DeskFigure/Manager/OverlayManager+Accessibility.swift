@@ -154,11 +154,11 @@ extension OverlayManager {
         // determine the windows using the accessibility API
         let elements = Element.allElementsIntersecting(rects: targets, pids: Set(visibleWindowPIDs))
         var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
-        var appNames: [pid_t: String] = [:]
+//        var appNames: [pid_t: String] = [:]
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
-                appNames[app.appPID] = appName
+//                appNames[app.appPID] = appNameco
 //                guard appName != "DeskFigure" else { continue } // ignore our own window
                 for window in app.windows {
                     guard let windowId = try? window.element.getWindowID() else {
