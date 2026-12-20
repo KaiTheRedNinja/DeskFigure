@@ -34,6 +34,7 @@ extension Renderable {
 struct ArbitraryRect: Renderable {
     var frame: NSRect
     var lineWidth: CGFloat = 1
+    var showFrameText: Bool = true
     var fillColor: NSColor?
     var renderColor: NSColor
 
@@ -41,9 +42,10 @@ struct ArbitraryRect: Renderable {
     var hitboxColor: NSColor { renderColor }
     var hasAdditionalUI: Bool { false }
 
-    init(frame: NSRect, lineWidth: CGFloat = 1, fillColor: NSColor? = nil, renderColor: NSColor) {
+    init(frame: NSRect, lineWidth: CGFloat = 1, showFrameText: Bool = true, fillColor: NSColor? = nil, renderColor: NSColor) {
         self.frame = frame
         self.lineWidth = lineWidth
+        self.showFrameText = showFrameText
         self.fillColor = fillColor
         self.renderColor = renderColor
     }
@@ -58,10 +60,12 @@ struct ArbitraryRect: Renderable {
             rectangle.fill()
         }
 
-        let text = NSString(string: "\(frame)")
-        let textFontAttributes = [
-            NSAttributedString.Key.foregroundColor: renderColor
-        ]
-        text.draw(at: frame.origin, withAttributes: textFontAttributes)
+        if showFrameText {
+            let text = NSString(string: "\(frame)")
+            let textFontAttributes = [
+                NSAttributedString.Key.foregroundColor: renderColor
+            ]
+            text.draw(at: frame.origin, withAttributes: textFontAttributes)
+        }
     }
 }

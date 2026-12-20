@@ -63,12 +63,12 @@ internal extension OverlayManager {
         let dt = if let lastFrame { now.timeIntervalSince(lastFrame) } else { 1.0/60 }
         lastFrame = now
 
+        updateAccessibilityObstacles(dt: dt)
+
         for (index, playerHolder) in self.players.enumerated() where playerHolder.enabled {
             var copy = playerHolder
             updatePlayerMovement(dt: dt, playerHolder: &copy)
             players[index] = copy
-
-            updateAccessibilityObstacles(dt: dt)
         }
     }
 

@@ -15,6 +15,7 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
     var isGrabbed: Bool = false
     var pose: StickmanPose
     var color: NSColor = .red
+    var actionableHitbox: NSRect? = nil
 
     var solidSides: Bool { false }
     var hitboxColor: NSColor { .clear }
@@ -27,7 +28,8 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
         isClimbing: Bool = false,
         isGrabbed: Bool = false,
         pose: StickmanPose,
-        color: NSColor
+        color: NSColor,
+        actionableHitbox: NSRect? = nil
     ) {
         self.frame = frame
         self.velocity = velocity
@@ -36,6 +38,7 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
         self.isGrabbed = isGrabbed
         self.pose = pose
         self.color = color
+        self.actionableHitbox = actionableHitbox
     }
 
     var searchRegion: NSRect {
@@ -46,8 +49,6 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
 
         return NSRect(center: frame.center, xNeg: lhsSearch, xPos: rhsSearch, yNeg: btmSearch, yPos: topSearch)
     }
-
-    static let zero = Player(frame: .zero, velocity: .zero, pose: .zero, color: .purple)
 
     func offsettingPosition(by offset: CGSize) -> Player {
         let offsetVec = NSPoint(x: offset.width, y: offset.height)
@@ -65,13 +66,35 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
             rightKnee: pose.rightKnee + offsetVec,
             rightFoot: pose.rightFoot + offsetVec
         )
-        return Player(frame: newFrame, velocity: velocity, isGrounded: isGrounded, isClimbing: isClimbing, pose: newPose, color: color)
+        let newActionableHitbox: NSRect? = if let actionableHitbox {
+            NSRect(origin: actionableHitbox.origin + offsetVec, size: actionableHitbox.size)
+        } else { nil }
+        return Player(
+            frame: newFrame,
+            velocity: velocity,
+            isGrounded: isGrounded,
+            isClimbing: isClimbing,
+            pose: newPose,
+            color: color,
+            actionableHitbox: newActionableHitbox
+        )
     }
 }
 
 extension Player {
     @MainActor
     func drawInParent() {
+        // draw the actionable hitbox
+        if let actionableHitbox {
+            ArbitraryRect(
+                frame: actionableHitbox,
+                lineWidth: 2.0,
+                showFrameText: false,
+                fillColor: self.color.withAlphaComponent(0.2),
+                renderColor: self.color
+            ).drawInParent()
+        }
+
         // set the colour for the body
         if OverlayManager.shared.captureInput {
             self.color.setStroke()

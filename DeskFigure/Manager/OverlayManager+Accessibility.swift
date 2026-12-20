@@ -60,7 +60,7 @@ extension OverlayManager {
             var results: [ElementObstacle] = []
             if let frame = node.frame,
                (try? node.element.getAttribute(.role)) as? ElementRole != .group { // groups are ignored
-                results.append(.init(frame: frame, element: node.element))
+                results.append(.init(frame: frame, element: node))
             }
             for child in node.children {
                 guard let childFrame = child.frame,

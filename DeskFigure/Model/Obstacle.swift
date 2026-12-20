@@ -23,15 +23,13 @@ struct ScreenObstacle: Obstacle {
     var hitboxColor: NSColor { .cyan.withAlphaComponent(0.2) }
 }
 
-struct ElementObstacle: Obstacle, Renderable {
+struct ElementObstacle: Obstacle {
     /// The frame of the element
     var frame: NSRect
     /// The actual accessibility element
-    var element: Element
+    var element: ElementNode
     /// Whether or not this element is fresh or cached
     var isFresh: Bool = true
-    /// If this element was selected for action or not
-    var selectedForAction: Bool = false
 
     var solidSides: Bool { false }
     var hitboxColor: NSColor {
@@ -91,16 +89,5 @@ struct ElementObstacle: Obstacle, Renderable {
         } else {
             return .init(frame: intersection, element: element)
         }
-    }
-
-    /// Highlights the element in yellow to signal that it has an action
-    func drawInParent() {
-        guard selectedForAction else { return }
-        ArbitraryRect(
-            frame: frame,
-            lineWidth: 3.0,
-            fillColor: NSColor.yellow.withAlphaComponent(0.5),
-            renderColor: NSColor.yellow
-        ).drawInParent()
     }
 }

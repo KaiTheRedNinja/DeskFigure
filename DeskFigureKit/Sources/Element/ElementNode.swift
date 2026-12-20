@@ -8,8 +8,9 @@
 import Foundation
 
 /// A node in a tree representing a minimal representation of an AXElement, that being the description, frame, action, and children.
-@ElementActor
-public struct ElementNode {
+//@ElementActor
+public struct ElementNode: Sendable {
+    @ElementActor
     /// The original ``Element``
     public var element: Element
     /// The frame of this element

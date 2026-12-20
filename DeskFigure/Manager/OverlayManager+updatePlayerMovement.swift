@@ -22,6 +22,7 @@ extension OverlayManager {
     func updatePlayerMovement(dt: TimeInterval, playerHolder: inout PlayerHolder) {
         //        print("Currently pressed buttons: \(pressedKeys)")
         var player = playerHolder.player
+        player.actionableHitbox = nil // clear actionable hitbox - will be filled later
 
         defer {
             player.pose = playerHolder.animator.update(
@@ -120,10 +121,12 @@ extension OverlayManager {
             player.frame = newFrame
         }
 
-        // if opening, do hit tests. We perform hit tests in the following order:
+        // check the nodes at the feet of the stickman, determine if they have an action. If so, highlight them.
+        // if the user has specified `openUnderneath`, then open underneath them.
+
+        // We perform hit tests in the following order:
         // 1. The element directly below the feet of the stickman
         // 2. The element directly above the feet of the stickman
-        guard openUnderneath else { return }
         let hitTestPoints = [
             CGPoint(x: player.frame.midX, y: player.frame.minY - player.frame.width/3), // below feet
             CGPoint(x: player.frame.midX, y: player.frame.minY + player.frame.width/3)  // above feet
@@ -131,32 +134,35 @@ extension OverlayManager {
 
         let elementObstacles = self.obstacles.compactMap { $0 as? ElementObstacle }
         let actionNo = keys.modifiers.contains(.shift) ? 1 : 0
+
+        var elementWithActions: (ElementObstacle)?
+        for hitPoint in hitTestPoints {
+            let intersectingElements = elementObstacles
+                .filter { $0.frame.contains(hitPoint) && max($0.frame.height, $0.frame.width) < 100 } // less than 100x100
+                .sorted { $0.frame.area < $1.frame.area } // smallest first
+
+            // go through them, exit on first hit
+            for element in intersectingElements where actionNo < element.element.actions.count {
+                elementWithActions = element
+                break
+            }
+
+            if elementWithActions != nil { break }
+        }
+
+        guard let elementWithActions else { return }
+        // highlight the element
+        player.actionableHitbox = elementWithActions.frame
+
+        guard openUnderneath else { return }
+        // perform the action if requested
         Task { @ElementActor in
-            for hitPoint in hitTestPoints {
-                let intersectingElements = elementObstacles
-                    .filter { $0.frame.contains(hitPoint) }
-                    .sorted { $0.frame.area < $1.frame.area } // smallest first
-
-                // go through them, perform an action on the first one we hit
-                var performed = false
-                for element in intersectingElements where !performed {
-                    do {
-                        let actions = try element.element.listActions()
-                        print("Available actions: \(actions)")
-                        // perform the first action, or second action if the shift key is pressed
-                        guard actions.count > actionNo else {
-                            print("Element does not have an action #\(actionNo)")
-                            return
-                        }
-                        let action = actions[actionNo]
-                        performed = true // we mark it as performed regardless of the outcome of performing the action
-                        try element.element.performAction(action)
-                    } catch {
-                        print("Error performing action: \(error)")
-                    }
-                }
-
-                if performed { break }
+            do {
+                let elemNode = elementWithActions.element
+                let axElement = elemNode.element
+                try axElement.performAction(elemNode.actions[actionNo])
+            } catch {
+                print("Could not perform the action: \(error)")
             }
         }
     }
