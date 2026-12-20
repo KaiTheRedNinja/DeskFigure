@@ -38,13 +38,13 @@ DeskFigure does not record, store, or transmit any of your data and can run enti
     - [x] Left/right
     - [x] Jump and floor collisions (mario-style, so you can jump up through a floor)
     - [x] Climbing (hold space while on the left/right edge of a hitbox)
-- [ ] Polish
+- [x] Polish
   - [x] Lazy loading
   - [x] Menu bar app instead of window-based app
   - [x] Stickman able to click stuff
   - [x] Interacting with apps other than Finder
   - [x] Change colour of stickman
-  - [ ] Multiple stickmen?
+  - [x] Multiple stickmen?
 
 ## Credits
 `DeskFigureKit` is derived from [Vosh](https://github.com/Choominator/Vosh), which is the amazing work of [João Santos](https://github.com/Choominator). This is the code that interfaces with the macOS Accessibility API in a Swift-friendly manner.
