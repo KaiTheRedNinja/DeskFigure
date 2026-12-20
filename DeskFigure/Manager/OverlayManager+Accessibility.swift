@@ -131,7 +131,7 @@ extension OverlayManager {
     @ElementActor
     private func getWindows(intersecting targets: [NSRect]) -> [ElementNode] {
         // Determine the order of windows using CGWindow
-        let options = CGWindowListOption(arrayLiteral: .optionAll)
+        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly)
         let windowsListInfo = CGWindowListCopyWindowInfo(options, CGWindowID(0))
         let infoList = windowsListInfo as! [[String:Any]]
 //        let visibleWindowIDs = infoList.compactMap {
@@ -140,10 +140,11 @@ extension OverlayManager {
 //            : nil
 //        }.reversed()
         let visibleWindows = infoList.filter {
-            ($0["kCGWindowIsOnscreen"] as? Bool == true) &&
-            ($0["kCGWindowLayer"] as? Int ?? 0 <= 0) // idk what number to put here, it just needs to be less than 2147483628 = 2^31-20
+            ($0["kCGWindowOwnerPID"] as? pid_t != nil) &&   // must have a PID
+            ($0["kCGWindowIsOnscreen"] as? Bool == true) && // must be on screen
+            ($0["kCGWindowLayer"] as? Int ?? 0 <= 0)        // must not be floating
         }.reversed()
-        let visibleWindowPIDs = Set(visibleWindows.compactMap { $0["kCGWindowOwnerPID"] as? pid_t })
+        let visibleWindowPIDs = visibleWindows.compactMap { $0["kCGWindowOwnerPID"] as? pid_t }
         let visibleWindowIDs = visibleWindows.compactMap { $0["kCGWindowNumber"] as? CGWindowID }
 
         // back first, front last
@@ -151,11 +152,13 @@ extension OverlayManager {
         for (index, windowId) in visibleWindowIDs.enumerated() { windowOrderForID[windowId] = index }
 
         // determine the windows using the accessibility API
-        let elements = Element.allElementsIntersecting(rects: targets, pids: visibleWindowPIDs)
+        let elements = Element.allElementsIntersecting(rects: targets, pids: Set(visibleWindowPIDs))
         var accessibilityWindows: [(CGWindowID, ElementNode, String?)] = []
+        var appNames: [pid_t: String] = [:]
         for app in elements.apps {
             do {
                 let appName = try app.appElement.getAttribute(.title) as? String
+                appNames[app.appPID] = appName
 //                guard appName != "DeskFigure" else { continue } // ignore our own window
                 for window in app.windows {
                     guard let windowId = try? window.element.getWindowID() else {
@@ -167,6 +170,21 @@ extension OverlayManager {
                 print("Error element details: \(error)")
             }
         }
+//        let visibleWindowDebugInfo = visibleWindows.map {
+//            let name = if let pid = $0["kCGWindowOwnerPID"] as? pid_t {
+//                if let name = appNames[pid] {
+//                    name
+//                } else {
+//                    "NO NAME"
+//                }
+//            } else { "NO PID" }
+//            let size = if let dict = $0["kCGWindowBounds"] as? [String: CGFloat], let w = dict["Width"], let h = dict["Height"] {
+//                "[\(w) X \(h)]"
+//            } else {
+//                "[NO SIZE]"
+//            }
+//            return name + " " + size
+//        }
 
         // we now have the windows from the accessibility API, we sort them according to windowOrder
         // windows that are not present in windowOrder are assumed to be at the back
