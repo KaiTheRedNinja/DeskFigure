@@ -15,7 +15,7 @@ struct PreferencesView: View {
         VStack {
             Text("Access granted!")
             Text("You can access this screen from the \(Image(systemName: overlayManager.captureInput ? "figure.walk" : "figure.stand")) menu bar item")
-            Toggle("Show Hitboxes", isOn: $overlayManager.showHitboxes)
+            Toggle("Show Hitboxes", isOn: $overlayManager.showHiddenHitboxes)
 
             HStack {
                 ForEach($overlayManager.players) { $playerHolder in

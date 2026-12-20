@@ -8,28 +8,33 @@
 import AppKit
 import Element
 
-protocol Obstacle: RectangleRenderable {
+protocol Obstacle {
     /// The frame for the obstacle
     var frame: NSRect { get set }
     /// Whether or not the sides of this obstacle are solid
     var solidSides: Bool { get }
-    /// The colour to render this obstacle as
-    var renderColor: NSColor { get }
+    /// The colour to render this obstacle's hitbox as
+    var hitboxColor: NSColor { get }
 }
 
 struct ScreenObstacle: Obstacle {
     var frame: NSRect
     var solidSides: Bool { true }
-    var renderColor: NSColor { .cyan.withAlphaComponent(0.2) }
+    var hitboxColor: NSColor { .cyan.withAlphaComponent(0.2) }
 }
 
-struct ElementObstacle: Obstacle {
+struct ElementObstacle: Obstacle, Renderable {
+    /// The frame of the element
     var frame: NSRect
+    /// The actual accessibility element
     var element: Element
+    /// Whether or not this element is fresh or cached
     var isFresh: Bool = true
+    /// If this element was selected for action or not
+    var selectedForAction: Bool = false
 
     var solidSides: Bool { false }
-    var renderColor: NSColor {
+    var hitboxColor: NSColor {
         (isFresh ? NSColor.green : .gray).withAlphaComponent(0.2)
     }
 
@@ -86,5 +91,16 @@ struct ElementObstacle: Obstacle {
         } else {
             return .init(frame: intersection, element: element)
         }
+    }
+
+    /// Highlights the element in yellow to signal that it has an action
+    func drawInParent() {
+        guard selectedForAction else { return }
+        ArbitraryRect(
+            frame: frame,
+            lineWidth: 3.0,
+            fillColor: NSColor.yellow.withAlphaComponent(0.5),
+            renderColor: NSColor.yellow
+        ).drawInParent()
     }
 }

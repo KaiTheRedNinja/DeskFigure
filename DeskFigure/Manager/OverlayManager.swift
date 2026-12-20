@@ -15,14 +15,14 @@ import Input
 @MainActor
 class OverlayManager {
     var accessGranted: Bool = false
-    var showHitboxes: Bool {
-        didSet { UserDefaults.standard.set(showHitboxes, forKey: "showHitboxes") }
+    var showHiddenHitboxes: Bool {
+        didSet { UserDefaults.standard.set(showHiddenHitboxes, forKey: "showHitboxes") }
     }
     var captureInput: Bool = false
 
-    var showBorder: Bool {
+    var showControlAlert: Bool {
         // capturing input, but pressing an unrelated key
-        captureInput && !keys.pressedKeys.isSubset(of: [.keyboardW, .keyboardA, .keyboardS, .keyboardD, .keyboardSpace])
+        captureInput && !keys.pressedKeys.isSubset(of: players.flatMap { $0.controls.keys })
     }
 
     var obstacles: [Obstacle] = []
@@ -50,7 +50,7 @@ class OverlayManager {
         self.obstacles = []
         self.players = [.red, .orange, .yellow, .green, .blue]
 
-        self.showHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
+        self.showHiddenHitboxes = UserDefaults.standard.bool(forKey: "showHitboxes")
     }
 
     func setup() {
@@ -74,16 +74,25 @@ class OverlayManager {
         } else { nil }
 
         for window in windows {
-            // determine which rects to show
             var renderedRects: [any Renderable] = []
-            if showHitboxes {
-                renderedRects += obstacles
+            // show renderable obstacles
+            for obstacle in obstacles {
+                guard let renderableObstacle = obstacle as? Renderable else { continue }
+                renderedRects.append(renderableObstacle)
+            }
+
+            // show hitboxes if needed
+            if showHiddenHitboxes {
+                renderedRects += obstacles.map {
+                    ArbitraryRect(frame: $0.frame, renderColor: $0.hitboxColor)
+                }
             }
 
             for playerHolder in players where playerHolder.enabled {
                 if playerHolder.player.frame.intersects(window.frame) {
                     renderedRects.append(playerHolder.player)
-                    if showHitboxes {
+                    if showHiddenHitboxes {
+                        renderedRects.append(ArbitraryRect(frame: playerHolder.player.frame, renderColor: .blue))
                         renderedRects.append(ArbitraryRect(frame: playerHolder.player.searchRegion, renderColor: .purple))
                     }
                 }
@@ -98,7 +107,7 @@ class OverlayManager {
             // render them
             window.overlayContentView.renderables = renderedRects
             window.overlayContentView.overlayString = "\(updatesPerSecond, default: "Unknown") updates per second"
-            window.overlayContentView.drawBorder = showHitboxes || showBorder
+            window.overlayContentView.drawBorder = showHiddenHitboxes || showControlAlert
             window.overlayContentView.setNeedsDisplay(window.overlayContentView.bounds)
         }
     }

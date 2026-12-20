@@ -17,7 +17,8 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
     var color: NSColor = .red
 
     var solidSides: Bool { false }
-    var renderColor: NSColor { .clear }
+    var hitboxColor: NSColor { .clear }
+    var hasAdditionalUI: Bool { true }
 
     init(
         frame: NSRect,
@@ -71,15 +72,6 @@ struct Player: Hashable, @MainActor Renderable, Obstacle {
 extension Player {
     @MainActor
     func drawInParent() {
-        // draw bounds if needed
-        if OverlayManager.shared.showHitboxes {
-            // bounds
-            NSColor.blue.setStroke()
-            let rectangle = NSBezierPath(rect: frame)
-            rectangle.lineWidth = 1
-            rectangle.stroke()
-        }
-
         // set the colour for the body
         if OverlayManager.shared.captureInput {
             self.color.setStroke()

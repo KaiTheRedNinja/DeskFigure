@@ -31,41 +31,32 @@ extension Renderable {
     }
 }
 
-protocol RectangleRenderable: Renderable {
-    /// The colour to render this obstacle as
-    var renderColor: NSColor { get }
-}
-
-struct ArbitraryRect: RectangleRenderable, Obstacle {
+struct ArbitraryRect: Renderable {
     var frame: NSRect
-    var fill: Bool = false
-    var solidSides: Bool { false }
+    var lineWidth: CGFloat = 1
+    var fillColor: NSColor?
     var renderColor: NSColor
 
+    var solidSides: Bool { false }
+    var hitboxColor: NSColor { renderColor }
+    var hasAdditionalUI: Bool { false }
+
+    init(frame: NSRect, lineWidth: CGFloat = 1, fillColor: NSColor? = nil, renderColor: NSColor) {
+        self.frame = frame
+        self.lineWidth = lineWidth
+        self.fillColor = fillColor
+        self.renderColor = renderColor
+    }
+
     func drawInParent() {
         renderColor.setStroke()
-        renderColor.setFill()
         let rectangle = NSBezierPath(rect: frame)
-        rectangle.lineWidth = 1
+        rectangle.lineWidth = lineWidth
         rectangle.stroke()
-        if fill {
+        if let fillColor {
+            fillColor.setFill()
             rectangle.fill()
         }
-
-        let text = NSString(string: "\(frame)")
-        let textFontAttributes = [
-            NSAttributedString.Key.foregroundColor: renderColor
-        ]
-        text.draw(at: frame.origin, withAttributes: textFontAttributes)
-    }
-}
-
-extension RectangleRenderable {
-    func drawInParent() {
-        renderColor.setStroke()
-        let rectangle = NSBezierPath(rect: frame)
-        rectangle.lineWidth = 1
-        rectangle.stroke()
 
         let text = NSString(string: "\(frame)")
         let textFontAttributes = [

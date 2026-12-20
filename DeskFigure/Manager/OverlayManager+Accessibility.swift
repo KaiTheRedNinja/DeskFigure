@@ -22,7 +22,7 @@ extension OverlayManager {
         totalAccessibilityUpdates += 1
         lastAccessibilityUpdates.append(.now)
 
-        let playerFrames = players.compactMap { $0.enabled ? $0.player.frame : nil }
+        let playerFrames = players.compactMap { $0.enabled ? $0.player.searchRegion : nil }
         if totalAccessibilityUpdates % 100 == 0 { // do a full-screen update every 100 local updates (about once every 5s)
             Task {
                 defer { accessibilityTask = nil }
